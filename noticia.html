@@ -23,6 +23,24 @@
   <link rel="stylesheet" href="/styles.css">
   
   <style>
+    /* BARRA DE PROGRESO DE LECTURA */
+    .barra-progreso-contenedor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: transparent;
+      z-index: 9999;
+    }
+    .barra-progreso {
+      height: 100%;
+      width: 0%;
+      background: #38bdf8;
+      transition: width 0.1s ease-out;
+    }
+
+    /* LAYOUT Y ARTÍCULO */
     .layout-noticia {
       display: grid;
       grid-template-columns: 250px 1fr 250px;
@@ -44,11 +62,25 @@
       color: #38bdf8;
     }
     .articulo-completo .meta-nota {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
       font-size: 0.85rem;
       color: #94a3b8;
       margin-bottom: 20px;
       border-bottom: 1px solid #334155;
       padding-bottom: 10px;
+    }
+    .badge-lectura {
+      background: #0f172a;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
     }
     .articulo-completo .cuerpo-texto {
       font-size: 1.05rem;
@@ -83,6 +115,72 @@
     .caja-banner-vertical:empty {
       display: none !important;
     }
+
+    /* BLOQUE DE RECIRCULACIÓN (NOTAS RELACIONADAS) */
+    .seccion-relacionadas {
+      margin-top: 35px;
+      padding-top: 25px;
+      border-top: 1px solid #334155;
+    }
+    .seccion-relacionadas h3 {
+      font-size: 1.15rem;
+      color: #f8fafc;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .seccion-relacionadas h3 span {
+      color: #38bdf8;
+    }
+    .grid-relacionadas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+    }
+    .tarjeta-relacionada {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      overflow: hidden;
+      text-decoration: none;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .tarjeta-relacionada:hover {
+      transform: translateY(-3px);
+      border-color: #38bdf8;
+    }
+    .tarjeta-relacionada img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      background: #1e293b;
+    }
+    .tarjeta-relacionada-info {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-grow: 1;
+    }
+    .tarjeta-relacionada-info h4 {
+      font-size: 0.92rem;
+      line-height: 1.4;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+    .tarjeta-relacionada-info small {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    /* BARRA FLOTANTE COMPARTIR (SOLO MÓVIL) */
+    .barra-compartir-movil {
+      display: none;
+    }
+
     @media (max-width: 1024px) {
       .layout-noticia {
         grid-template-columns: 1fr;
@@ -91,9 +189,64 @@
         display: none !important;
       }
     }
+
+    @media (max-width: 768px) {
+      body {
+        padding-bottom: 60px; /* Evita que la barra tape el footer */
+      }
+      .articulo-completo {
+        padding: 20px;
+      }
+      .articulo-completo h1 {
+        font-size: 1.55rem;
+      }
+      .barra-compartir-movil {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: #0f172a;
+        border-top: 1px solid #334155;
+        display: flex;
+        gap: 10px;
+        padding: 8px 12px;
+        box-shadow: 0 -4px 12px rgba(0,0,0,0.4);
+        z-index: 9998;
+      }
+      .barra-compartir-movil a,
+      .barra-compartir-movil button {
+        flex: 1;
+        text-align: center;
+        padding: 10px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .btn-wa-movil {
+        background: #25D366;
+        color: #ffffff;
+      }
+      .btn-copy-movil {
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #334155 !important;
+      }
+    }
   </style>
 </head>
 <body>
+
+  <!-- BARRA DE PROGRESO DE LECTURA -->
+  <div class="barra-progreso-contenedor" aria-hidden="true">
+    <div class="barra-progreso" id="barra-progreso"></div>
+  </div>
 
   <!-- ENCABEZADO -->
   <header class="header-oficial">
@@ -160,7 +313,7 @@
 
     <!-- CONTENIDO CENTRAL -->
     <main>
-      <article class="articulo-completo">
+      <article class="articulo-completo" id="articulo-principal">
         <div id="noticia-detalle-container">
           <div style="text-align: center; padding: 40px; color: #94a3b8;">
             <div class="spinner-carga"></div>
@@ -168,6 +321,12 @@
           </div>
         </div>
         
+        <!-- BLOQUE DE RECIRCULACIÓN -->
+        <section class="seccion-relacionadas" id="seccion-relacionadas" style="display: none;">
+          <h3>Más en <span id="categoria-relacionada-titulo">Juárez</span></h3>
+          <div class="grid-relacionadas" id="contenedor-relacionadas"></div>
+        </section>
+
         <div style="margin-top: 30px;">
           <a href="/index.html" style="background: #0284c7; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; display: inline-block;">← Volver al Inicio</a>
         </div>
@@ -180,6 +339,16 @@
       <div class="caja-banner-vertical" data-posicion-anuncio="3"></div>
     </aside>
 
+  </div>
+
+  <!-- BARRA FLOTANTE DE COMPARTIR EN MÓVIL -->
+  <div class="barra-compartir-movil" id="barra-compartir-movil">
+    <a href="#" id="btn-compartir-wa" class="btn-wa-movil" target="_blank" rel="noopener">
+      📲 WhatsApp
+    </a>
+    <button type="button" id="btn-copiar-enlace" class="btn-copy-movil">
+      🔗 Copiar enlace
+    </button>
   </div>
 
   <footer style="text-align: center; padding: 20px; color: #64748b; font-size: 0.85rem; margin-top: 40px;">
@@ -217,6 +386,56 @@
         return matchNum ? matchNum[1] : rawId;
       }
       return null;
+    }
+
+    function calcularTiempoLectura(texto) {
+      if (!texto) return '1 min';
+      const palabras = texto.trim().split(/\s+/).length;
+      const minutos = Math.max(1, Math.ceil(palabras / 200));
+      return `${minutos} min`;
+    }
+
+    function iniciarBarraProgreso() {
+      const barra = document.getElementById('barra-progreso');
+      const articulo = document.getElementById('articulo-principal');
+      if (!barra || !articulo) return;
+
+      window.addEventListener('scroll', () => {
+        const rect = articulo.getBoundingClientRect();
+        const altoVentana = window.innerHeight;
+        const recorridoTotal = rect.height - altoVentana;
+
+        if (recorridoTotal <= 0) {
+          barra.style.width = '100%';
+          return;
+        }
+        const porcentaje = Math.min(Math.max((-rect.top / recorridoTotal) * 100, 0), 100);
+        barra.style.width = `${porcentaje}%`;
+      }, { passive: true });
+    }
+
+    function configurarCompartirMovil(tituloNota) {
+      const btnWa = document.getElementById('btn-compartir-wa');
+      const btnCopy = document.getElementById('btn-copiar-enlace');
+      const urlLimpia = window.location.href;
+
+      if (btnWa) {
+        const textoMensaje = encodeURIComponent(`${tituloNota} — Lee más en PasóEnJuárez: ${urlLimpia}`);
+        btnWa.href = `https://api.whatsapp.com/send?text=${textoMensaje}`;
+      }
+
+      if (btnCopy) {
+        btnCopy.onclick = () => {
+          navigator.clipboard.writeText(urlLimpia).then(() => {
+            btnCopy.innerText = '✅ ¡Copiado!';
+            btnCopy.style.background = '#15803d';
+            setTimeout(() => {
+              btnCopy.innerText = '🔗 Copiar enlace';
+              btnCopy.style.background = '#1e293b';
+            }, 2000);
+          });
+        };
+      }
     }
 
     async function inicializarWidgetsGlobales() {
@@ -338,6 +557,100 @@
       }
     }
 
+    async function cargarNotasRelacionadas(categoria, idActual) {
+      const seccion = document.getElementById('seccion-relacionadas');
+      const contenedor = document.getElementById('contenedor-relacionadas');
+      const tituloCat = document.getElementById('categoria-relacionada-titulo');
+      if (!seccion || !contenedor || !categoria) return;
+
+      const catNormalizada = categoria.trim();
+      if (tituloCat) tituloCat.innerText = catNormalizada;
+
+      // 1. Revisar si existen noticias cacheadas en localStorage o sessionStorage
+      let listaCandidatas = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.toLowerCase().includes('noticia')) {
+          try {
+            const parsed = JSON.parse(localStorage.getItem(k));
+            const arr = Array.isArray(parsed) ? parsed : (parsed.data || parsed.noticias || []);
+            if (Array.isArray(arr) && arr.length > 0) {
+              listaCandidatas = arr;
+              break;
+            }
+          } catch (e) {}
+        }
+      }
+
+      // 2. Revisar caché específico de relacionadas en sessionStorage
+      const cacheRelKey = `cache_rel_${catNormalizada.toLowerCase()}`;
+      if (listaCandidatas.length === 0) {
+        const cacheRel = sessionStorage.getItem(cacheRelKey);
+        if (cacheRel) {
+          const { timestamp, data } = JSON.parse(cacheRel);
+          if (Date.now() - timestamp < CACHE_TTL_MS) {
+            listaCandidatas = data;
+          }
+        }
+      }
+
+      // 3. Respaldo ligero a Supabase si entró directo desde Facebook (máximo 5 filas, solo campos mínimos)
+      if (listaCandidatas.length === 0 && supabaseClient) {
+        try {
+          let { data, error } = await supabaseClient
+            .from('Noticias')
+            .select('id, titulo, categoria, created_at, imagen_url')
+            .ilike('categoria', catNormalizada)
+            .neq('id', idActual)
+            .order('created_at', { ascending: false })
+            .limit(4);
+
+          if (error || !data) {
+            const resAlt = await supabaseClient
+              .from('noticias')
+              .select('id, titulo, categoria, created_at, imagen_url')
+              .ilike('categoria', catNormalizada)
+              .neq('id', idActual)
+              .order('created_at', { ascending: false })
+              .limit(4);
+            data = resAlt.data;
+          }
+
+          if (data && data.length > 0) {
+            listaCandidatas = data;
+            sessionStorage.setItem(cacheRelKey, JSON.stringify({ timestamp: Date.now(), data }));
+          }
+        } catch (err) {
+          console.error("Error cargando relacionadas:", err);
+        }
+      }
+
+      const relacionadas = listaCandidatas
+        .filter(n => String(n.id) !== String(idActual) && (n.categoria || '').toLowerCase() === catNormalizada.toLowerCase())
+        .slice(0, 4);
+
+      if (relacionadas.length === 0) {
+        seccion.style.display = 'none';
+        return;
+      }
+
+      seccion.style.display = 'block';
+      contenedor.innerHTML = relacionadas.map(rel => {
+        const fotos = obtenerListaFotosNota(rel);
+        const imgSrc = fotos.length > 0 ? fotos[0] : '/images/header-bg.jpg';
+        const fechaRel = rel.created_at ? new Date(rel.created_at).toLocaleDateString('es-MX', { month: 'short', day: 'numeric' }) : '';
+        return `
+          <a href="/noticia.html?id=${rel.id}" class="tarjeta-relacionada">
+            <img src="${imgSrc}" alt="${rel.titulo || 'Noticia'}" loading="lazy">
+            <div class="tarjeta-relacionada-info">
+              <h4>${rel.titulo || 'Sin título'}</h4>
+              <small>${fechaRel}</small>
+            </div>
+          </a>
+        `;
+      }).join('');
+    }
+
     function renderizarDetalleNota(nota, contenedor) {
       document.title = `${nota.titulo || 'Noticia'} | PasóEnJuárez`;
       const canonicalTag = document.getElementById('canonical-url');
@@ -375,16 +688,21 @@
 
       const fechaFormateada = nota.created_at ? new Date(nota.created_at).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
       const catClase = nota.categoria ? nota.categoria.toLowerCase().trim().replace(/\s+/g, '-') : 'general';
+      const tiempoLectura = calcularTiempoLectura(nota.contenido);
 
       contenedor.innerHTML = `
         <span class="categoria ${catClase}" style="display:inline-block; padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; background: #0284c7; color: white; margin-bottom: 10px;">${nota.categoria || 'General'}</span>
         <h1>${nota.titulo || 'Sin título'}</h1>
         <div class="meta-nota">
           <span>Publicado el ${fechaFormateada} en PasóEnJuárez</span>
+          <span class="badge-lectura">⏱ Lectura de ${tiempoLectura}</span>
         </div>
         ${mediaHTML}
         <div class="cuerpo-texto">${nota.contenido || ''}</div>
       `;
+
+      configurarCompartirMovil(nota.titulo || 'Noticia en PasóEnJuárez');
+      cargarNotasRelacionadas(nota.categoria, nota.id);
     }
 
     async function cargarDetalleNoticia() {
@@ -447,6 +765,7 @@
       cargarDetalleNoticia();
       inicializarPublicidad();
       inicializarWidgetsGlobales();
+      iniciarBarraProgreso();
     });
 
     window.addEventListener('hashchange', cargarDetalleNoticia);
