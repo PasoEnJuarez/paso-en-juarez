@@ -5,13 +5,11 @@ const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_U
 
 let listaNoticiasCargadas = [];
 let paginaActual = 0;
-const NOTICIAS_POR_PAGINA = 10;
+const NOTICIAS_POR_PAGINA = 12;
 let categoriaActual = 'todas';
 
 const cacheNoticias = new Map();
 const CACHE_TTL_MS = 15 * 60 * 1000;
-
-let intervaloCarrusel = null;
 
 function generarSlug(texto) {
   if (!texto) return 'noticia';
@@ -41,10 +39,7 @@ function obtenerListaFotos(nota) {
   const textoImagenes = nota.imagen_url || nota.galeria;
   if (!textoImagenes) return [];
   let listaFotos = Array.isArray(textoImagenes) ? textoImagenes : String(textoImagenes).split(',');
-  return listaFotos.map(img => {
-    let urlLimpia = String(img).replace(/\\/g, '/').trim();
-    return urlLimpia;
-  }).filter(img => img.length > 0);
+  return listaFotos.map(img => String(img).replace(/\\/g, '/').trim()).filter(img => img.length > 0);
 }
 
 function obtenerYouTubeId(videoUrl) {
@@ -53,6 +48,25 @@ function obtenerYouTubeId(videoUrl) {
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
   const match = urlTrim.match(regExp);
   return (match && match[2].length === 11) ? match[2] : '';
+}
+
+function obtenerImagenPrincipal(nota) {
+  const fotos = obtenerListaFotos(nota);
+  if (fotos.length > 0) return fotos[0];
+  const ytId = obtenerYouTubeId(nota.video_url);
+  if (ytId) return `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+  return 'images/header-bg.jpg';
+}
+
+function abrirModalNoticia(idNota, tituloOpcional = '') {
+  const noticia = listaNoticiasCargadas.find(n => String(n.id) === String(idNota));
+  const tituloFinal = (noticia && noticia.titulo) ? noticia.titulo : tituloOpcional;
+  if (tituloFinal) {
+    const slug = generarSlug(tituloFinal);
+    window.location.href = `/api/noticia?id=${idNota}/${slug}`;
+  } else {
+    window.location.href = `/api/noticia?id=${idNota}`;
+  }
 }
 
 async function inicializarPublicidad() {
@@ -80,23 +94,23 @@ async function inicializarPublicidad() {
 
     if (!anuncios) return;
 
-    const espaciosEscritorio = document.querySelectorAll('.columna-publicidad .caja-banner-vertical');
-    espaciosEscritorio.forEach((contenedor, index) => {
+    const espaciosEscritorio = document.querySelectorAll('.sidebar-portada .caja-banner-vertical');
+    espaciosEscritorio.forEach((contenedor) => {
+      const index = Number(contenedor.getAttribute('data-posicion-anuncio'));
       const anuncio = anuncios.find(a => Number(a.posicion) === index);
       let foto = anuncio ? anuncio.imagen_desktop : null;
       
       if (anuncio && foto) {
         contenedor.style.display = 'block';
         contenedor.innerHTML = `
-          <a href="${anuncio.link || '#'}" target="_blank" rel="noopener noreferrer" class="enlace-banner-publicitario" style="width:100%; height:100%; display:block;">
-            <img src="${foto}" alt="${anuncio.nombre || 'Anuncio'}" style="width:100%; height:100%; object-fit:cover;" loading="lazy">
-          </a>`;
+          <a href="${anuncio.link || '#'}" target="_blank" rel="noopener noreferrer" class="enlace-banner-publicitario" style="display:block;">
+            <img src="${foto}" alt="${anuncio.nombre || 'Anuncio'}" style="width:100%; height:auto; object-fit:cover; border-radius:4px;" loading="lazy">
+          </a>
+          <small style="display:block; font-size:10px; color:#888; text-transform:uppercase; margin-top:4px;">Publicidad</small>`;
 
         const enlace = contenedor.querySelector('.enlace-banner-publicitario');
         if (enlace) {
-          enlace.addEventListener('click', () => {
-            registrarClicAnuncio(anuncio.nombre, index, 'escritorio');
-          });
+          enlace.addEventListener('click', () => registrarClicAnuncio(anuncio.nombre, index, 'escritorio'));
         }
       } else {
         contenedor.style.display = 'none';
@@ -121,9 +135,7 @@ async function inicializarPublicidad() {
 
           const enlace = contenedor.querySelector('.enlace-banner-publicitario');
           if (enlace) {
-            enlace.addEventListener('click', () => {
-              registrarClicAnuncio(anuncio.nombre, index, 'movil');
-            });
+            enlace.addEventListener('click', () => registrarClicAnuncio(anuncio.nombre, index, 'movil'));
           }
         } else {
           contenedor.style.display = 'none';
@@ -141,8 +153,7 @@ async function inicializarWidgetsGlobales() {
   const elFecha = document.getElementById('widget-fecha');
   if (elFecha) {
     const opciones = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
-    const fechaTexto = new Date().toLocaleDateString('es-MX', opciones);
-    elFecha.innerHTML = `📅 ${fechaTexto}`;
+    elFecha.innerHTML = `📅 ${new Date().toLocaleDateString('es-MX', opciones)}`;
   }
 
   const elClimaPrincipal = document.getElementById('clima-principal');
@@ -157,7 +168,6 @@ async function inicializarWidgetsGlobales() {
         const temp = Math.round(dataClima.current.temperature_2m);
         const sensacion = Math.round(dataClima.current.apparent_temperature);
         const humedad = dataClima.current.relative_humidity_2m;
-        
         const codigo = dataClima.current.weather_code;
         let condicion = "Despejado";
         if (codigo > 0 && codigo <= 3) condicion = "Parcialmente nublado";
@@ -181,22 +191,11 @@ async function inicializarWidgetsGlobales() {
       const resDolar = await fetch('https://open.er-api.com/v6/latest/USD');
       const dataDolar = await resDolar.json();
       if (dataDolar && dataDolar.rates && dataDolar.rates.MXN) {
-        const mxn = dataDolar.rates.MXN.toFixed(2);
-        elDolar.innerHTML = `💵 Dólar: <strong>$${mxn} MXN</strong>`;
+        elDolar.innerHTML = `💵 Dólar: <strong>$${dataDolar.rates.MXN.toFixed(2)} MXN</strong>`;
       }
     } catch (e) {
       elDolar.innerHTML = `💵 Dólar: N/D`;
     }
-  }
-}
-
-function abrirModalNoticia(idNota) {
-  const noticia = listaNoticiasCargadas.find(n => String(n.id) === String(idNota));
-  if (noticia && noticia.titulo) {
-    const slug = generarSlug(noticia.titulo);
-    window.location.href = `/api/noticia?id=${idNota}/${slug}`;
-  } else {
-    window.location.href = `/api/noticia?id=${idNota}`;
   }
 }
 
@@ -216,9 +215,9 @@ async function cargarNoticiasDestacadasPorCategoria() {
   try {
     const { data: destacadas, error } = await supabaseClient
       .from('Noticias')
-      .select('id, titulo, categoria, created_at, imagen_url, galeria, video_url')
+      .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
       .order('created_at', { ascending: false })
-      .limit(100);
+      .limit(40);
 
     if (error) throw error;
 
@@ -233,6 +232,7 @@ async function cargarNoticiasDestacadasPorCategoria() {
           categoriasVistas.add(catNorm);
           ultimasPorCategoria.push(nota);
         }
+        if (ultimasPorCategoria.length === 4) break;
       }
     }
 
@@ -240,165 +240,147 @@ async function cargarNoticiasDestacadasPorCategoria() {
       localStorage.setItem('cache_destacadas_v2', JSON.stringify(ultimasPorCategoria));
       localStorage.setItem('cache_destacadas_time', ahora.toString());
       renderizarDestacadas(ultimasPorCategoria, contenedor);
-    } else {
-      contenedor.innerHTML = '<p style="color: #94a3b8; font-size: 0.85rem;">No hay noticias destacadas por el momento.</p>';
     }
-
   } catch (err) {
     console.error("Error al cargar destacadas:", err);
   }
 }
 
 function renderizarDestacadas(listaDestacadas, contenedor) {
-  contenedor.innerHTML = listaDestacadas.map(nota => {
-    const listaFotos = obtenerListaFotos(nota);
-    const ytId = obtenerYouTubeId(nota.video_url);
-    
-    let fotoUrl = '';
-    let esVideo = false;
-
-    if (listaFotos.length > 0) {
-      fotoUrl = listaFotos[0];
-    } else if (ytId) {
-      fotoUrl = `https://img.youtube.com/vi/${ytId}/mqdefault.jpg`;
-      esVideo = true;
-    }
-
-    const catClase = nota.categoria ? nota.categoria.toLowerCase().trim().replace(/\s+/g, '-') : 'general';
-
+  const top4 = listaDestacadas.slice(0, 4);
+  contenedor.innerHTML = top4.map(nota => {
+    const fotoUrl = obtenerImagenPrincipal(nota);
+    const resumen = (nota.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 95) + '...';
     return `
-      <div class="noticia-destacada-card" data-id="${nota.id}" style="flex: 0 0 220px; width: 220px; background: rgba(15, 23, 42, 0.85); border: 1px solid #1e293b; border-radius: 12px; padding: 10px; cursor: pointer; transition: transform 0.2s, border-color 0.2s; box-sizing: border-box;">
-        <span class="categoria ${catClase}" style="font-size: 0.72rem; padding: 2px 8px;">${nota.categoria || 'General'}</span>
-        
-        <div style="position: relative; width: 100%; height: 110px; margin: 8px 0; border-radius: 8px; overflow: hidden; background: #000;">
-          ${fotoUrl ? `<img src="${fotoUrl}" alt="${nota.titulo || 'Destacada'}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy">` : '<div style="width:100%; height:100%; background:#1e293b;"></div>'}
-          ${esVideo ? `
-            <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center;">
-              <span style="background: rgba(220, 38, 38, 0.9); color: white; padding: 4px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; display: flex; align-items: center; gap: 4px;">▶ Video</span>
-            </div>` : ''}
+      <article class="card-top-destacada" onclick="abrirModalNoticia('${nota.id}', '${(nota.titulo || '').replace(/'/g, "\\'")}')">
+        <div class="card-top-img">
+          <img src="${fotoUrl}" alt="${nota.titulo || 'Destacada'}" loading="lazy">
+          <span class="badge-cat-img">${nota.categoria || 'Juárez'}</span>
         </div>
-        
-        <h4 style="font-size: 0.85rem; color: #f8fafc; margin: 5px 0 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35;">${nota.titulo || ''}</h4>
-      </div>
+        <h4>${nota.titulo || ''}</h4>
+        <p>${resumen}</p>
+      </article>
     `;
   }).join('');
-
-  contenedor.querySelectorAll('.noticia-destacada-card').forEach(card => {
-    card.addEventListener('click', () => abrirModalNoticia(card.getAttribute('data-id')));
-  });
-
-  iniciarAutoDesplazamientoCarrusel(contenedor);
 }
 
-function iniciarAutoDesplazamientoCarrusel(contenedor) {
+function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
+  const heroBloque = document.getElementById('bloque-hero-principal');
+  const heroIzq = document.getElementById('hero-col-izq');
+  const heroCentro = document.getElementById('hero-col-centro');
+  const listaDesarrollo = document.getElementById('lista-en-desarrollo');
+  const listaNoTePierdas = document.getElementById('lista-no-te-pierdas');
+
+  // Si es búsqueda o página > 0, ocultamos el Hero y mostramos solo la cuadrícula de resultados
+  if (esBusqueda || paginaActual > 0 || noticias.length < 4) {
+    if (heroBloque) heroBloque.style.display = 'none';
+    renderizarTarjetasGrid(noticias, contenedorGrid, esBusqueda);
+    return;
+  }
+
+  if (heroBloque) heroBloque.style.display = 'grid';
+
+  // 1. Cintillo rojo URGENTE (Nota #1)
+  const notaPrincipal = noticias[0];
+  const cintillo = document.getElementById('cintillo-urgente');
+  const linkUrgente = document.getElementById('link-urgente');
+  if (cintillo && linkUrgente && notaPrincipal) {
+    linkUrgente.textContent = notaPrincipal.titulo;
+    linkUrgente.href = `/api/noticia?id=${notaPrincipal.id}/${generarSlug(notaPrincipal.titulo)}`;
+    cintillo.style.display = 'flex';
+  }
+
+  // 2. Hero Columna Izquierda (Titular grande + resumen + 2 enlaces rápidos)
+  const resumenHero = (notaPrincipal.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 185) + '...';
+  const subNotas = noticias.slice(1, 3);
+  if (heroIzq) {
+    heroIzq.innerHTML = `
+      <span class="hero-etiqueta-roja">ÚLTIMA HORA · ${notaPrincipal.categoria || 'CIUDAD JUÁREZ'}</span>
+      <h1 onclick="abrirModalNoticia('${notaPrincipal.id}')">${notaPrincipal.titulo}</h1>
+      <p onclick="abrirModalNoticia('${notaPrincipal.id}')">${resumenHero}</p>
+      <ul class="hero-bullets">
+        ${subNotas.map(sn => `<li onclick="abrirModalNoticia('${sn.id}')">${sn.titulo}</li>`).join('')}
+      </ul>
+    `;
+  }
+
+  // 3. Hero Columna Centro (Foto gigante con etiqueta roja)
+  if (heroCentro) {
+    const imgHero = obtenerImagenPrincipal(notaPrincipal);
+    heroCentro.onclick = () => abrirModalNoticia(notaPrincipal.id);
+    heroCentro.innerHTML = `
+      <img src="${imgHero}" alt="${notaPrincipal.titulo}">
+      <span class="hero-badge-sobre-foto">LO MÁS RECIENTE</span>
+    `;
+  }
+
+  // 4. Hero Columna Derecha ("EN DESARROLLO" - Notas 3 a 6 con hora)
+  if (listaDesarrollo) {
+    const enDesarrollo = noticias.slice(3, 7);
+    listaDesarrollo.innerHTML = enDesarrollo.map(nota => {
+      const hora = nota.created_at
+        ? new Date(nota.created_at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })
+        : 'Hoy';
+      const thumb = obtenerImagenPrincipal(nota);
+      return `
+        <div class="item-desarrollo" onclick="abrirModalNoticia('${nota.id}')">
+          <span class="hora-tag">${hora}</span>
+          <img src="${thumb}" alt="${nota.titulo}" loading="lazy">
+          <h4>${nota.titulo}</h4>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 5. Sidebar Derecho ("NO TE PIERDAS ESTO" - Notas 7 a 11)
+  if (listaNoTePierdas) {
+    const sidebarNotas = noticias.slice(7, 12);
+    listaNoTePierdas.innerHTML = sidebarNotas.map(nota => {
+      const thumb = obtenerImagenPrincipal(nota);
+      return `
+        <div class="item-sidebar-portada" onclick="abrirModalNoticia('${nota.id}')">
+          <img src="${thumb}" alt="${nota.titulo}" loading="lazy">
+          <h4><span>${nota.categoria || 'Juárez'}:</span> ${nota.titulo}</h4>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 6. Cuadrícula inferior "MÁS NOTICIAS EN CIUDAD JUÁREZ" (Notas restantes)
+  const restoNoticias = noticias.slice(1);
+  renderizarTarjetasGrid(restoNoticias, contenedorGrid, false);
+}
+
+function renderizarTarjetasGrid(noticiasAMostrar, contenedor, esResultadoBusqueda = false) {
   if (!contenedor) return;
 
-  const btnPrev = document.getElementById('btn-carrusel-prev');
-  const btnNext = document.getElementById('btn-carrusel-next');
-
-  const pasoDesplazamiento = 234;
-
-  const desplazarSiguiente = () => {
-    if (contenedor.scrollLeft + contenedor.clientWidth >= contenedor.scrollWidth - 10) {
-      contenedor.scrollTo({ left: 0, behavior: 'smooth' });
-    } else {
-      contenedor.scrollBy({ left: pasoDesplazamiento, behavior: 'smooth' });
-    }
-  };
-
-  const desplazarAnterior = () => {
-    if (contenedor.scrollLeft <= 0) {
-      contenedor.scrollTo({ left: contenedor.scrollWidth, behavior: 'smooth' });
-    } else {
-      contenedor.scrollBy({ left: -pasoDesplazamiento, behavior: 'smooth' });
-    }
-  };
-
-  if (btnNext) btnNext.onclick = () => desplazarSiguiente();
-  if (btnPrev) btnPrev.onclick = () => desplazarAnterior();
-
-  clearInterval(intervaloCarrusel);
-  intervaloCarrusel = setInterval(desplazarSiguiente, 3500);
-
-  contenedor.onmouseenter = () => clearInterval(intervaloCarrusel);
-  contenedor.onmouseleave = () => {
-    clearInterval(intervaloCarrusel);
-    intervaloCarrusel = setInterval(desplazarSiguiente, 3500);
-  };
-}
-
-function renderizarListaNoticias(noticiasAMostrar, contenedor, esResultadoBusqueda = false) {
-  let htmlNoticias = noticiasAMostrar.map(nota => {
-    const listaFotos = obtenerListaFotos(nota);
-    let mediaHTML = '';
-
-    if (listaFotos.length > 0) {
-      if (listaFotos.length === 1) {
-        mediaHTML = `<img src="${listaFotos[0]}" alt="${nota.titulo || 'Noticia'}" loading="lazy">`;
-      } else {
-        let miniaturasHTML = listaFotos.slice(0, 3).map((foto, index) => `
-          <div style="position: relative; width: 100%; height: 100%; overflow: hidden;">
-            <img src="${foto}" alt="Foto ${index + 1}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy">
-            ${index === 2 && listaFotos.length > 3 ? `
-              <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 0.9rem;">
-                +${listaFotos.length - 3}
-              </div>` : ''}
-          </div>
-        `).join('');
-
-        mediaHTML = `
-          <div style="display: grid; grid-template-columns: repeat(${Math.min(listaFotos.length, 3)}, 1fr); gap: 4px; height: 180px; border-radius: 4px; overflow: hidden; background: #000;">
-            ${miniaturasHTML}
-          </div>`;
-      }
-    } else {
-      const ytId = obtenerYouTubeId(nota.video_url);
-      if (ytId) {
-        const miniaturaYt = `https://img.youtube.com/vi/${ytId}/mqdefault.jpg`;
-        mediaHTML = `
-          <div style="position: relative; width: 100%; height: 180px; background: #000; border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
-            <img src="${miniaturaYt}" alt="${nota.titulo || 'Video'}" style="width: 100%; height: 100%; object-fit: cover; opacity: 0.85;" loading="lazy">
-            <div style="position: absolute; background: rgba(0,0,0,0.6); color: white; padding: 8px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; display: flex; align-items: center; gap: 6px; border: 1px solid rgba(255,255,255,0.3);">
-              ▶ Ver Video
-            </div>
-          </div>`;
-      } else if (nota.video_url && nota.video_url.includes('facebook')) {
-        mediaHTML = `
-          <div style="width: 100%; height: 100px; background: #1e293b; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #38bdf8; font-weight: bold; font-size: 0.9rem; border: 1px dashed #334155;">
-            📹 Video de Facebook disponible
-          </div>`;
-      }
-    }
-
-    const resumen = nota.contenido && nota.contenido.length > 140 ? nota.contenido.substring(0, 140) + '...' : nota.contenido || '';
-    const catClase = nota.categoria ? nota.categoria.toLowerCase().trim().replace(/\s+/g, '-') : 'general';
+  const htmlNoticias = noticiasAMostrar.map(nota => {
+    const imgUrl = obtenerImagenPrincipal(nota);
+    const resumen = (nota.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 110) + '...';
 
     return `
-      <article class="noticia" data-id="${nota.id}" style="cursor: pointer;">
-        <span class="categoria ${catClase}">${nota.categoria || 'General'}</span>
-        <h2>${nota.titulo || 'Sin título'}</h2>
-        ${mediaHTML}
+      <article class="card-noticia-cnn" onclick="abrirModalNoticia('${nota.id}')">
+        <div class="thumb-wrap">
+          <img src="${imgUrl}" alt="${nota.titulo || 'Noticia'}" loading="lazy">
+          <span class="badge-minuto">${nota.categoria || 'Juárez'}</span>
+        </div>
+        <h3>${nota.titulo || 'Sin título'}</h3>
         <p>${resumen}</p>
-        <span style="color: #0284c7; font-size: 0.85rem; font-weight: bold; display: inline-block; margin-top: 8px;">Leer noticia completa →</span>
       </article>`;
   }).join('');
 
   let botonesPaginacion = '';
   if (!esResultadoBusqueda) {
     botonesPaginacion = `
-      <div style="grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding: 10px 0;">
-        <button id="btn-Anterior" ${paginaActual === 0 ? 'style="opacity: 0.5; pointer-events: none; background: #cbd5e1; color: #64748b; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer;"' : 'style="background: #0284c7; color: white; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer;"'}>← Página Anterior</button>
-        <span style="font-size: 0.9rem; color: #64748b; font-weight: bold;">Página ${paginaActual + 1}</span>
-        <button id="btn-Siguiente" style="background: #0284c7; color: white; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer;">Página Siguiente →</button>
+      <div class="paginacion-editorial">
+        <button id="btn-Anterior" class="btn-pag" ${paginaActual === 0 ? 'disabled' : ''}>← Página Anterior</button>
+        <span style="font-size: 0.9rem; color: #555; font-weight: 700;">Página ${paginaActual + 1}</span>
+        <button id="btn-Siguiente" class="btn-pag">Página Siguiente →</button>
       </div>
     `;
   }
 
   contenedor.innerHTML = htmlNoticias + botonesPaginacion;
-
-  contenedor.querySelectorAll('.noticia').forEach(tarjeta => {
-    tarjeta.addEventListener('click', () => abrirModalNoticia(tarjeta.getAttribute('data-id')));
-  });
 
   if (!esResultadoBusqueda) {
     document.getElementById('btn-Siguiente')?.addEventListener('click', () => {
@@ -415,8 +397,6 @@ function renderizarListaNoticias(noticiasAMostrar, contenedor, esResultadoBusque
 
 async function cargarNoticiasEnVivo(categoria = 'todas', direccion = 0) {
   const contenedorNoticias = document.querySelector('.contenedor-noticias');
-  const carruselCronologico = document.getElementById('carrusel-cronologico');
-
   if (!supabaseClient) return;
 
   categoriaActual = categoria;
@@ -432,17 +412,13 @@ async function cargarNoticiasEnVivo(categoria = 'todas', direccion = 0) {
     const { timestamp, data } = cacheNoticias.get(claveCache);
     if (horaActual - timestamp < CACHE_TTL_MS) {
       listaNoticiasCargadas = data;
-      procesarYRenderizar(data, contenedorNoticias, carruselCronologico);
+      renderizarPortadaCNN(data, contenedorNoticias, false);
       return;
     }
   }
 
   if (contenedorNoticias) {
-    contenedorNoticias.innerHTML = `
-      <div style="grid-column: span 2; text-align: center; padding: 50px; color: #64748b;">
-        <div class="spinner-carga"></div>
-        <p style="margin-top: 12px; font-size: 0.95rem; font-weight: 600;">Cargando información...</p>
-      </div>`;
+    contenedorNoticias.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #666;">Cargando información...</p>`;
   }
 
   try {
@@ -457,55 +433,36 @@ async function cargarNoticiasEnVivo(categoria = 'todas', direccion = 0) {
     }
 
     let { data: noticias, error } = await query;
-
-    if (error) {
-      console.error("Error al cargar noticias:", error);
-    }
+    if (error) console.error("Error al cargar noticias:", error);
 
     listaNoticiasCargadas = noticias || [];
+
+    // Guardar en localStorage para que noticia.html lo lea sin gastar consultas en Supabase
+    if (listaNoticiasCargadas.length > 0 && categoria === 'todas' && paginaActual === 0) {
+      try {
+        localStorage.setItem('cache_noticias_portada_v1', JSON.stringify(listaNoticiasCargadas));
+      } catch (e) {}
+    }
 
     cacheNoticias.set(claveCache, {
       timestamp: horaActual,
       data: listaNoticiasCargadas
     });
 
-    procesarYRenderizar(listaNoticiasCargadas, contenedorNoticias, carruselCronologico);
+    if (!listaNoticiasCargadas.length) {
+      if (paginaActual > 0) paginaActual--;
+      if (contenedorNoticias) {
+        contenedorNoticias.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #555;">No hay más noticias en esta categoría.</p>`;
+      }
+      return;
+    }
+
+    renderizarPortadaCNN(listaNoticiasCargadas, contenedorNoticias, false);
+    inicializarPublicidad();
 
   } catch (err) {
     console.error("Error general:", err);
   }
-}
-
-function procesarYRenderizar(noticias, contenedorNoticias, carruselCronologico) {
-  if (!noticias || noticias.length === 0) {
-    if (paginaActual > 0) {
-      paginaActual--; 
-    }
-    if (contenedorNoticias && paginaActual === 0) {
-      contenedorNoticias.innerHTML = `<div style="grid-column: span 2; text-align: center; padding: 25px; background: #0f172a; border-radius: 8px; color: #94a3b8; border: 1px solid #1e293b;"><p>No hay noticias en esta categoría.</p></div>`;
-    }
-    if (carruselCronologico) {
-      carruselCronologico.innerHTML = `<p style="color: #94a3b8; padding: 10px;">No hay cronología disponible.</p>`;
-    }
-    return;
-  }
-
-  if (contenedorNoticias) {
-    renderizarListaNoticias(noticias, contenedorNoticias, false);
-  }
-
-  if (carruselCronologico) {
-    carruselCronologico.innerHTML = noticias.map(nota => {
-      const hora = nota.created_at ? new Date(nota.created_at).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) : '--:--';
-      return `<div class="tarjeta-cronologica" data-id="${nota.id}" style="cursor: pointer;"><span class="hora">${hora}</span><h4>${nota.titulo || ''}</h4></div>`;
-    }).join('');
-
-    carruselCronologico.querySelectorAll('.tarjeta-cronologica').forEach(tarjeta => {
-      tarjeta.addEventListener('click', () => abrirModalNoticia(tarjeta.getAttribute('data-id')));
-    });
-  }
-
-  inicializarPublicidad();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -534,16 +491,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnMenuPuentes && dropdownPuentes) {
     btnMenuPuentes.addEventListener('click', (e) => {
       e.stopPropagation();
-      const estaAbierto = dropdownPuentes.style.display === 'block';
-      dropdownPuentes.style.display = estaAbierto ? 'none' : 'block';
+      dropdownPuentes.style.display = dropdownPuentes.style.display === 'block' ? 'none' : 'block';
     });
-
     document.addEventListener('click', () => {
       dropdownPuentes.style.display = 'none';
     });
   }
 
   document.querySelectorAll('#menu-navegacion .nav-btn').forEach(btn => {
+    if (btn.getAttribute('data-externo') === 'true') return;
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       const cat = btn.getAttribute('data-categoria');
@@ -563,16 +519,14 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   const inputBuscadorPublico = document.getElementById('input-buscador-publico');
-
   if (inputBuscadorPublico) {
     inputBuscadorPublico.addEventListener('input', (e) => {
       const textoBusqueda = e.target.value.toLowerCase().trim();
       const contenedorNoticias = document.querySelector('.contenedor-noticias');
-
       if (!contenedorNoticias) return;
 
       if (textoBusqueda === '') {
-        renderizarListaNoticias(listaNoticiasCargadas, contenedorNoticias, false);
+        renderizarPortadaCNN(listaNoticiasCargadas, contenedorNoticias, false);
         return;
       }
 
@@ -580,21 +534,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const titulo = nota.titulo ? nota.titulo.toLowerCase() : '';
         const contenido = nota.contenido ? nota.contenido.toLowerCase() : '';
         const categoria = nota.categoria ? nota.categoria.toLowerCase() : '';
-        
-        return titulo.includes(textoBusqueda) || 
-               contenido.includes(textoBusqueda) || 
-               categoria.includes(textoBusqueda);
+        return titulo.includes(textoBusqueda) || contenido.includes(textoBusqueda) || categoria.includes(textoBusqueda);
       });
 
       if (noticiasFiltradas.length === 0) {
-        contenedorNoticias.innerHTML = `
-          <div style="grid-column: span 2; text-align: center; padding: 30px; background: #0f172a; border-radius: 8px; color: #94a3b8; border: 1px solid #1e293b;">
-            <p>No se encontraron noticias con "${e.target.value}"</p>
-          </div>`;
+        document.getElementById('bloque-hero-principal').style.display = 'none';
+        contenedorNoticias.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #555;">No se encontraron noticias con "${e.target.value}"</p>`;
         return;
       }
 
-      renderizarListaNoticias(noticiasFiltradas, contenedorNoticias, true);
+      renderizarPortadaCNN(noticiasFiltradas, contenedorNoticias, true);
     });
   }
 });
