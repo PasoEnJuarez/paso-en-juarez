@@ -80,3 +80,299 @@
     }
   </style>
 </head>
+<body>
+  <div class="barra-progreso-contenedor" aria-hidden="true"><div class="barra-progreso" id="barra-progreso"></div></div>
+
+  <header class="header-oficial">
+    <div class="banner-imagen-full">
+      <div class="banner-img-container">
+        <a href="/index.html"><img src="/images/header-bg.jpg" alt="Pasó En Juárez Header" class="header-banner-img" loading="eager"></a>
+      </div>
+    </div>
+    <div class="barra-widgets-oficial" style="background: #0f172a; color: #f8fafc; padding: 8px 15px; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid #cc0000;">
+      <div id="widget-fecha" style="font-weight: 500;">📅 Cargar fecha...</div>
+      <div id="widget-clima-container" style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 1.2rem;">🌤️</span>
+        <div style="display: flex; flex-direction: column; line-height: 1.2;">
+          <span id="clima-principal" style="font-size: 0.85rem; font-weight: 600;">Juárez: Cargando...</span>
+          <span id="clima-detalles" style="font-size: 0.75rem; color: #94a3b8;">Sensación y humedad...</span>
+        </div>
+      </div>
+      <div id="widget-dolar" style="font-weight: 500;">💵 Dólar: Cargando...</div>
+      <div id="widget-puentes" style="font-weight: 500; position: relative; display: inline-block;">
+        <button id="btn-menu-puentes" style="background: transparent; border: none; color: #f8fafc; font-size: 0.85rem; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 5px;">🚗 Puentes en Vivo ▾</button>
+        <div id="dropdown-puentes" style="display: none; position: absolute; top: 100%; right: 0; background: #0f172a; border: 1px solid #334155; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 1000; min-width: 260px; padding: 6px 0; margin-top: 5px;">
+          <a href="https://www.youtube.com/@fpfch/streams" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #1e293b;">• Canal General FPFCH</a>
+          <a href="https://www.youtube.com/watch?v=mp3RS0y77tY" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #1e293b;">• Puente Libre (Córdova)</a>
+          <a href="https://www.youtube.com/@fpfch/streams" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #1e293b;">• Puente Paso del Norte (Santa Fe)</a>
+          <a href="https://www.youtube.com/watch?v=GC5RY3zipa4" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem;">• Puente Zaragoza</a>
+        </div>
+      </div>
+    </div>
+    <nav id="menu-navegacion" aria-label="Menú principal de categorías">
+      <a href="/index.html" class="nav-btn">Inicio</a>
+      <a href="/index.html?cat=seguridad" class="nav-btn">Seguridad</a>
+      <a href="/index.html?cat=economia" class="nav-btn">Economía</a>
+      <a href="/index.html?cat=local" class="nav-btn">Local</a>
+      <a href="/index.html?cat=politica" class="nav-btn">Política</a>
+      <a href="/index.html?cat=tecnologia" class="nav-btn">Tecnología</a>
+      <a href="/index.html?cat=medio%20ambiente" class="nav-btn">Medio Ambiente</a>
+      <a href="/index.html?cat=historia" class="nav-btn">Historia</a>
+      <a href="/index.html?cat=migracion" class="nav-btn">Migración</a>
+      <a href="/index.html?cat=clima" class="nav-btn">Clima</a>
+      <a href="/index.html?cat=cultura" class="nav-btn">Cultura</a>
+      <a href="/contacto.html" class="nav-btn">Contacto</a>
+    </nav>
+  </header>
+
+  <div class="barra-urgente" id="barra-urgente">
+    <div><strong>URGENTE</strong><a href="#" id="enlace-urgente">Cargando última hora...</a></div>
+    <span style="cursor:pointer; font-weight:bold; padding-left:10px;" onclick="document.getElementById('barra-urgente').style.display='none'">✕</span>
+  </div>
+
+  <main class="contenedor-editorial" id="articulo-principal">
+    <div id="cabecera-detalle-container"></div>
+    <div class="grid-lectura">
+      <div>
+        <article id="noticia-detalle-container">
+          <div style="text-align: center; padding: 60px 20px; color: #6b7280;"><p>Cargando noticia...</p></div>
+        </article>
+        <section class="bloque-relacionado" id="seccion-relacionadas" style="display: none;">
+          <h2>Relacionado</h2>
+          <div id="contenedor-relacionadas"></div>
+        </section>
+        <section class="bloque-mas-leido" id="seccion-mas-leido" style="display: none;">
+          <h2>Lo más leído</h2>
+          <div class="grid-ranking" id="contenedor-mas-leido"></div>
+        </section>
+        <div style="margin-top: 34px;">
+          <a href="/index.html" style="background: #111827; color: #ffffff; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: 600; font-size: 14px; display: inline-block;">← Volver a la portada</a>
+        </div>
+      </div>
+      <aside class="sidebar-articulo">
+        <div class="caja-banner-vertical" data-posicion-anuncio="0"></div>
+        <div class="caja-banner-vertical" data-posicion-anuncio="1"></div>
+        <div class="caja-banner-vertical" data-posicion-anuncio="2"></div>
+        <div class="caja-banner-vertical" data-posicion-anuncio="3"></div>
+        <div id="bloque-lateral-noticias" style="display: none;">
+          <h3 class="titulo-barra-lateral">MÁS DE PASÓ EN JUÁREZ</h3>
+          <div id="contenedor-lateral-noticias"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="barra-compartir-movil" id="barra-compartir-movil">
+    <a href="#" id="btn-compartir-wa" class="btn-wa-movil" target="_blank" rel="noopener">📲 WhatsApp</a>
+    <button type="button" id="btn-copiar-enlace" class="btn-copy-movil">🔗 Copiar enlace</button>
+  </div>
+
+  <footer style="text-align: center; padding: 28px 20px; color: #6b7280; font-size: 0.85rem; border-top: 1px solid #e5e7eb; margin-top: 40px;">
+    <p>&copy; 2026 PasóEnJuárez. Periódico digital independiente en Ciudad Juárez, Chihuahua. | <a href="/contacto.html" style="color:#111111; text-decoration:underline;">Contacto y Reporte Ciudadano</a></p>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://akwnmorymjhthdkcebri.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFrd25tb3J5bWpodGhka2NlYnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwMTYwMTQsImV4cCI6MjEwMjU5MjAxNH0.bIwjqCL1ckId5hnGFPfropYBMrv92V7ecAYkGfe1QL8';
+    const CACHE_TTL_MS = 15 * 60 * 1000;
+    const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+    function generarSlug(t) {
+      return (t || 'noticia').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/[^a-z0-9 -]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
+    }
+    function construirUrlNoticia(n) { return `/api/noticia?id=${n.id}/${generarSlug(n.titulo)}`; }
+    function obtenerIdDesdeUrl() {
+      const p = new URLSearchParams(window.location.search).get('id');
+      if (p) { const m = String(p).match(/^(\d+)/); return m ? m[1] : p; }
+      return null;
+    }
+    function calcularTiempoLectura(txt) {
+      return `${Math.max(1, Math.ceil((txt || '').trim().split(/\s+/).length / 200))} min`;
+    }
+    function obtenerYouTubeId(u) {
+      if (!u) return '';
+      const m = u.trim().match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/);
+      return (m && m[2].length === 11) ? m[2] : '';
+    }
+    function obtenerListaFotosNota(n) {
+      const t = n.imagen_url || n.galeria || n.imagen || n.imagenes;
+      if (!t) return [];
+      return (Array.isArray(t) ? t : String(t).split(',')).map(i => String(i).replace(/\\/g, '/').trim()).filter(Boolean);
+    }
+
+    function iniciarBarraProgreso() {
+      const b = document.getElementById('barra-progreso'), a = document.getElementById('articulo-principal');
+      if (!b || !a) return;
+      window.addEventListener('scroll', () => {
+        const r = a.getBoundingClientRect(), tot = r.height - window.innerHeight;
+        b.style.width = tot <= 0 ? '100%' : `${Math.min(Math.max((-r.top / tot) * 100, 0), 100)}%`;
+      }, { passive: true });
+    }
+
+    function actualizarSEODinamico(nota, foto) {
+      const tit = `${nota.titulo || 'Noticia'} | PasóEnJuárez`;
+      document.title = tit;
+      const res = (nota.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 155) + '...';
+      document.querySelector('meta[name="description"]')?.setAttribute('content', res);
+      const can = document.getElementById('canonical-url'); if (can) can.href = window.location.href;
+      const og = { 'og:title': tit, 'og:description': res, 'og:image': foto, 'og:url': window.location.href };
+      for (const [k, v] of Object.entries(og)) document.querySelector(`meta[property="${k}"]`)?.setAttribute('content', v);
+      let ld = document.getElementById('schema-news-article');
+      if (!ld) { ld = document.createElement('script'); ld.id = 'schema-news-article'; ld.type = 'application/ld+json'; document.head.appendChild(ld); }
+      ld.textContent = JSON.stringify({
+        "@context": "https://schema.org", "@type": "NewsArticle", "headline": nota.titulo || '',
+        "image": [foto], "datePublished": nota.created_at || new Date().toISOString(),
+        "author": [{ "@type": "Person", "name": "Juan Manuel Carmona Escárcega", "url": "https://pasoenjuarez.com/contacto" }],
+        "publisher": { "@type": "NewsMediaOrganization", "name": "Pasó En Juárez", "logo": { "@type": "ImageObject", "url": "https://pasoenjuarez.com/images/header-bg.jpg" } },
+        "dateline": "Ciudad Juárez, Chihuahua"
+      });
+    }
+
+    function configurarBotones(nota) {
+      const u = window.location.href, msg = encodeURIComponent(`${nota.titulo} — Lee más en PasóEnJuárez: ${u}`);
+      const waM = document.getElementById('btn-compartir-wa'), cpM = document.getElementById('btn-copiar-enlace');
+      if (waM) waM.href = `https://api.whatsapp.com/send?text=${msg}`;
+      if (cpM) cpM.onclick = () => { navigator.clipboard.writeText(u); cpM.innerText = '✅ ¡Copiado!'; setTimeout(() => cpM.innerText = '🔗 Copiar enlace', 2000); };
+      const waD = document.getElementById('share-wa-desk'), fbD = document.getElementById('share-fb-desk'), cpD = document.getElementById('share-copy-desk'), au = document.getElementById('btn-escuchar-nota');
+      if (waD) waD.href = `https://api.whatsapp.com/send?text=${msg}`;
+      if (fbD) fbD.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}`;
+      if (cpD) cpD.onclick = () => { navigator.clipboard.writeText(u); cpD.innerText = '✅ Copiado'; setTimeout(() => cpD.innerText = '🔗 Copiar', 2000); };
+      if (au && 'speechSynthesis' in window) {
+        au.onclick = () => {
+          if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); au.innerText = '🔊 Escuchar nota'; return; }
+          const l = new SpeechSynthesisUtterance(`${nota.titulo}. ${nota.contenido}`); l.lang = 'es-MX';
+          l.onend = () => au.innerText = '🔊 Escuchar nota';
+          window.speechSynthesis.speak(l); au.innerText = '⏹ Detener audio';
+        };
+      }
+    }
+
+    async function inicializarWidgetsGlobales() {
+      const f = document.getElementById('widget-fecha');
+      if (f) f.innerHTML = `📅 ${new Date().toLocaleDateString('es-MX', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}`;
+      try {
+        const c = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=31.6904&longitude=-106.4245&current=temperature_2m,relative_humidity_2m,apparent_temperature')).json();
+        if (c?.current) {
+          document.getElementById('clima-principal').innerText = `Juárez: ${Math.round(c.current.temperature_2m)}°C`;
+          document.getElementById('clima-detalles').innerText = `Sensación: ${Math.round(c.current.apparent_temperature)}°C | Humedad: ${c.current.relative_humidity_2m}%`;
+        }
+      } catch (e) {}
+      try {
+        const d = await (await fetch('https://open.er-api.com/v6/latest/USD')).json();
+        if (d?.rates?.MXN) document.getElementById('widget-dolar').innerHTML = `💵 Dólar: $${d.rates.MXN.toFixed(2)} MXN`;
+      } catch (e) {}
+      const btnP = document.getElementById('btn-menu-puentes'), dropP = document.getElementById('dropdown-puentes');
+      if (btnP && dropP) {
+        btnP.onclick = e => { e.stopPropagation(); dropP.style.display = dropP.style.display === 'block' ? 'none' : 'block'; };
+        document.addEventListener('click', () => dropP.style.display = 'none');
+      }
+    }
+
+    async function inicializarPublicidad() {
+      if (!supabaseClient) return;
+      try {
+        let anuncios = null;
+        const cA = localStorage.getItem('cache_anuncios_v2'), cT = localStorage.getItem('cache_anuncios_time');
+        if (cA && cT && (Date.now() - Number(cT) < CACHE_TTL_MS)) anuncios = JSON.parse(cA);
+        else {
+          const { data } = await supabaseClient.from('Anuncios').select('posicion, imagen_desktop, imagen, link, nombre');
+          if (data) { anuncios = data; localStorage.setItem('cache_anuncios_v2', JSON.stringify(data)); localStorage.setItem('cache_anuncios_time', Date.now().toString()); }
+        }
+        document.querySelectorAll('.sidebar-articulo .caja-banner-vertical').forEach(el => {
+          const idx = Number(el.getAttribute('data-posicion-anuncio'));
+          const an = anuncios?.find(a => Number(a.posicion) === idx);
+          const foto = an ? (an.imagen_desktop || an.imagen) : null;
+          if (an && foto) {
+            el.style.display = 'block';
+            el.innerHTML = `<a href="${an.link || '#'}" target="_blank" rel="noopener"><img src="${foto}" alt="${an.nombre || 'Anuncio'}" loading="lazy" style="width:100%; border-radius:4px;"></a><small style="display:block; font-size:10px; color:#888; text-transform:uppercase; margin-top:4px;">Publicidad</small>`;
+          }
+        });
+      } catch (e) {}
+    }
+
+    async function cargarBloquesEditoriales(cat, idActual) {
+      let lista = [];
+      const cachePortada = localStorage.getItem('cache_noticias_portada_v1');
+      if (cachePortada) { try { lista = JSON.parse(cachePortada); } catch (e) {} }
+      if (!lista.length) {
+        const cFeed = sessionStorage.getItem('cache_feed_editorial_v1');
+        if (cFeed) { const p = JSON.parse(cFeed); if (Date.now() - p.timestamp < CACHE_TTL_MS) lista = p.data; }
+      }
+      if (!lista.length && supabaseClient) {
+        const { data } = await supabaseClient.from('Noticias').select('id, titulo, categoria, created_at, imagen_url').order('created_at', { ascending: false }).limit(10);
+        if (data?.length) { lista = data; sessionStorage.setItem('cache_feed_editorial_v1', JSON.stringify({ timestamp: Date.now(), data })); }
+      }
+      const otras = lista.filter(n => String(n.id) !== String(idActual));
+      if (!otras.length) return;
+
+      const bUrg = document.getElementById('barra-urgente'), eUrg = document.getElementById('enlace-urgente');
+      if (bUrg && eUrg) { eUrg.textContent = otras[0].titulo; eUrg.href = construirUrlNoticia(otras[0]); bUrg.style.display = 'flex'; }
+
+      const bLat = document.getElementById('bloque-lateral-noticias'), cLat = document.getElementById('contenedor-lateral-noticias');
+      if (bLat && cLat) {
+        bLat.style.display = 'block';
+        cLat.innerHTML = otras.slice(0, 4).map(n => `<a href="${construirUrlNoticia(n)}" class="item-lateral"><img src="${obtenerListaFotosNota(n)[0] || '/images/header-bg.jpg'}" alt="${n.titulo}" loading="lazy"><h4>${n.titulo}</h4></a>`).join('');
+      }
+
+      const sRel = document.getElementById('seccion-relacionadas'), cRel = document.getElementById('contenedor-relacionadas');
+      if (sRel && cRel) {
+        const mismas = otras.filter(n => (n.categoria || '').toLowerCase() === (cat || '').toLowerCase());
+        const rels = (mismas.length >= 3 ? mismas : otras).slice(0, 3);
+        sRel.style.display = 'block';
+        cRel.innerHTML = rels.map(r => `<a href="${construirUrlNoticia(r)}" class="item-relacionado"><div><h3>${r.titulo}</h3><span>Lectura de 2 min · ${r.categoria || 'Juárez'}</span></div><img src="${obtenerListaFotosNota(r)[0] || '/images/header-bg.jpg'}" alt="${r.titulo}" loading="lazy"></a>`).join('');
+      }
+
+      const sMas = document.getElementById('seccion-mas-leido'), cMas = document.getElementById('contenedor-mas-leido');
+      if (sMas && cMas) {
+        sMas.style.display = 'block';
+        cMas.innerHTML = otras.slice(0, 6).map((n, i) => `<a href="${construirUrlNoticia(n)}" class="item-ranking"><span class="numero-ranking">${i + 1}</span><p>${n.titulo}</p></a>`).join('');
+      }
+    }
+
+    function renderizarDetalleNota(nota, cont) {
+      const fotos = obtenerListaFotosNota(nota);
+      const portada = fotos[0] || 'https://pasoenjuarez.com/images/header-bg.jpg';
+      actualizarSEODinamico(nota, portada);
+      const fecha = nota.created_at ? new Date(nota.created_at).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Ciudad Juárez, Chih.';
+      document.getElementById('cabecera-detalle-container').innerHTML = `
+        <header class="cabecera-articulo">
+          <span class="etiqueta-categoria">${nota.categoria || 'Local'}</span>
+          <h1>${nota.titulo || 'Sin título'}</h1>
+          <div class="meta-autor-fecha"><div>Por <strong>Redacción Pasó En Juárez</strong></div><div>⏱ ${calcularTiempoLectura(nota.contenido)} de lectura · Publicado el ${fecha}</div></div>
+          <div class="barra-herramientas-nota">
+            <a href="#" id="share-wa-desk" target="_blank" rel="noopener" class="btn-tool">📲 WhatsApp</a>
+            <a href="#" id="share-fb-desk" target="_blank" rel="noopener" class="btn-tool">📘 Facebook</a>
+            <button type="button" id="share-copy-desk" class="btn-tool">🔗 Copiar</button>
+            <button type="button" id="btn-escuchar-nota" class="btn-tool">🔊 Escuchar nota</button>
+          </div>
+        </header>`;
+
+      let media = '', extra = '';
+      const ytId = obtenerYouTubeId(nota.video_url);
+      if (ytId) media = `<div class="contenedor-multimedia-nota" style="position:relative;padding-bottom:56.25%;height:0;background:#000;"><iframe src="https://www.youtube.com/embed/${ytId}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe></div>`;
+      else if (fotos.length > 0) {
+        media = `<div class="contenedor-multimedia-nota"><img src="${fotos[0]}" alt="${nota.titulo}" loading="eager"></div>`;
+        if (fotos.length > 1) extra = `<div class="galeria-adicional"><h4>Imágenes adicionales del reporte</h4><div class="galeria-cuadricula">${fotos.slice(1).map(f => `<img src="${f}" alt="${nota.titulo}" loading="lazy">`).join('')}</div></div>`;
+      }
+      cont.innerHTML = `${media}<div class="cuerpo-texto">${nota.contenido || ''}</div>${extra}`;
+      configurarBotones(nota);
+      cargarBloquesEditoriales(nota.categoria, nota.id);
+    }
+
+    async function cargarDetalleNoticia() {
+      const id = obtenerIdDesdeUrl(), cont = document.getElementById('noticia-detalle-container');
+      if (!id) { cont.innerHTML = `<p style="color:#cc0000;padding:20px;">No se especificó ningún ID de noticia.</p>`; return; }
+      const cNota = sessionStorage.getItem(`cache_nota_${id}`);
+      if (cNota) { const p = JSON.parse(cNota); if (Date.now() - p.timestamp < CACHE_TTL_MS && p.nota) { renderizarDetalleNota(p.nota, cont); return; } }
+      if (!supabaseClient) return;
+      let { data: nota } = await supabaseClient.from('Noticias').select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url').eq('id', id).single();
+      if (!nota) { const r = await supabaseClient.from('noticias').select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url').eq('id', id).single(); nota = r.data; }
+      if (!nota) { cont.innerHTML = `<p style="color:#cc0000;padding:20px;">La noticia solicitada no existe.</p>`; return; }
+      sessionStorage.setItem(`cache_nota_${id}`, JSON.stringify({ timestamp: Date.now(), nota }));
+      renderizarDetalleNota(nota, cont);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { cargarDetalleNoticia(); inicializarPublicidad(); inicializarWidgetsGlobales(); iniciarBarraProgreso(); });
+  </script>
+</body>
+</html>
