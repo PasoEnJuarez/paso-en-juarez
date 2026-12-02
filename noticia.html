@@ -15,68 +15,342 @@
   <link rel="canonical" id="canonical-url" href="https://pasoenjuarez.com/noticia.html" />
   <link rel="preconnect" href="https://akwnmorymjhthdkcebri.supabase.co">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=5">
   <style>
-    :root { --bg-blanco: #ffffff; --texto-negro: #111111; --texto-gris: #595959; --rojo-editorial: #cc0000; --borde-claro: #e5e7eb; }
-    body { background-color: var(--bg-blanco) !important; color: var(--texto-negro) !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; }
+    :root {
+      --papel-periodico: #f3eee4;
+      --papel-tarjeta: #f8f5ed;
+      --tinta-negra: #141413;
+      --tinta-gris: #3d3b37;
+      --rojo-prensa: #b81414;
+      --filete-oscuro: #262522;
+      --filete-suave: #c7c0b2;
+    }
+
+    body {
+      background-color: var(--papel-periodico) !important;
+      background-image:
+        radial-gradient(rgba(20, 20, 19, 0.035) 1px, transparent 0),
+        radial-gradient(rgba(130, 115, 90, 0.04) 1px, transparent 0),
+        linear-gradient(to bottom, rgba(255, 252, 245, 0.35), rgba(226, 218, 203, 0.35));
+      background-size: 18px 18px, 29px 29px, 100% 100%;
+      background-position: 0 0, 9px 11px, 0 0;
+      color: var(--tinta-negra) !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+    }
+
     .barra-progreso-contenedor { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: transparent; z-index: 9999; }
-    .barra-progreso { height: 100%; width: 0%; background: var(--rojo-editorial); transition: width 0.1s ease-out; }
-    .barra-urgente { background-color: var(--rojo-editorial); color: #ffffff; max-width: 1180px; margin: 14px auto 0; padding: 10px 18px; display: none; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; }
-    .barra-urgente strong { text-transform: uppercase; margin-right: 10px; font-weight: 800; letter-spacing: 0.4px; }
-    .barra-urgente a { color: #ffffff; text-decoration: none; font-weight: 500; }
+    .barra-progreso { height: 100%; width: 0%; background: var(--rojo-prensa); transition: width 0.1s ease-out; }
+
+    /* Cintillo de datos estilo periódico impreso */
+    .barra-widgets-oficial {
+      background-color: var(--papel-tarjeta) !important;
+      color: var(--tinta-negra) !important;
+      border-top: 2px solid var(--tinta-negra) !important;
+      border-bottom: 3px double var(--tinta-negra) !important;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.82rem !important;
+    }
+    .barra-widgets-oficial #widget-director {
+      color: var(--tinta-negra) !important;
+      font-weight: 700 !important;
+    }
+    .barra-widgets-oficial #clima-detalles {
+      color: var(--tinta-gris) !important;
+    }
+    .barra-widgets-oficial #btn-menu-puentes {
+      color: var(--rojo-prensa) !important;
+      font-weight: 700 !important;
+    }
+
+    .barra-urgente {
+      background-color: var(--rojo-prensa);
+      color: #fffdf8;
+      max-width: 1180px;
+      margin: 14px auto 0;
+      padding: 10px 18px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      border-top: 1px solid var(--tinta-negra);
+      border-bottom: 1px solid var(--tinta-negra);
+    }
+    .barra-urgente strong { text-transform: uppercase; margin-right: 10px; font-weight: 800; letter-spacing: 0.5px; }
+    .barra-urgente a { color: #fffdf8; text-decoration: none; font-weight: 600; }
     .barra-urgente a:hover { text-decoration: underline; }
+
     .contenedor-editorial { max-width: 1180px; margin: 26px auto 60px; padding: 0 18px; }
+
     .cabecera-articulo { margin-bottom: 24px; }
-    .etiqueta-categoria { display: inline-block; background: var(--rojo-editorial); color: #ffffff; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; padding: 4px 10px; margin-bottom: 12px; }
-    .cabecera-articulo h1 { font-size: 2.35rem; line-height: 1.15; font-weight: 800; color: #000000; margin: 0 0 14px; letter-spacing: -0.4px; }
-    .meta-autor-fecha { font-size: 13.5px; color: var(--texto-gris); line-height: 1.5; margin-bottom: 14px; }
-    .meta-autor-fecha strong { color: #111111; }
-    .barra-herramientas-nota { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--borde-claro); }
-    .btn-tool { background: #ffffff; border: 1px solid #d1d5db; border-radius: 4px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: #1f2937; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-tool:hover { background: #f3f4f6; border-color: #9ca3af; }
-    .grid-lectura { display: grid; grid-template-columns: 2.15fr 1fr; gap: 44px; align-items: start; }
-    .contenedor-multimedia-nota { margin: 0 0 22px; width: 100%; overflow: hidden; }
+    .etiqueta-categoria {
+      display: inline-block;
+      background: var(--rojo-prensa);
+      color: #fffdf8;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      margin-bottom: 12px;
+    }
+    .cabecera-articulo h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.4rem;
+      line-height: 1.15;
+      font-weight: 800;
+      color: var(--tinta-negra);
+      margin: 0 0 14px;
+      letter-spacing: -0.4px;
+    }
+    .meta-autor-fecha {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 13.5px;
+      color: var(--tinta-gris);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .meta-autor-fecha strong { color: var(--tinta-negra); }
+
+    .barra-herramientas-nota {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 3px double var(--tinta-negra);
+    }
+    .btn-tool {
+      background: var(--papel-tarjeta);
+      border: 1px solid var(--filete-oscuro);
+      border-radius: 2px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--tinta-negra);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-tool:hover { background: #e8e0d1; border-color: var(--rojo-prensa); }
+
+    .grid-lectura {
+      display: grid;
+      grid-template-columns: 2.15fr 1fr;
+      gap: 36px;
+      align-items: start;
+    }
+    .columna-articulo-principal {
+      padding-right: 28px;
+      border-right: 1px solid var(--filete-suave);
+    }
+
+    .contenedor-multimedia-nota {
+      margin: 0 0 22px;
+      width: 100%;
+      overflow: hidden;
+      border: 1px solid var(--filete-suave);
+      padding: 4px;
+      background: var(--papel-tarjeta);
+    }
     .contenedor-multimedia-nota img { width: 100%; max-height: 540px; object-fit: cover; display: block; }
-    .cuerpo-texto { font-size: 1.12rem; line-height: 1.75; color: #1f1f1f; white-space: pre-line; }
-    .galeria-adicional { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--borde-claro); }
-    .galeria-adicional h4 { font-size: 13px; text-transform: uppercase; color: var(--texto-gris); margin: 0 0 12px; }
+
+    .cuerpo-texto {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      line-height: 1.78;
+      color: #1c1b19;
+      white-space: pre-line;
+    }
+
+    .galeria-adicional { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--filete-suave); }
+    .galeria-adicional h4 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 13px;
+      text-transform: uppercase;
+      color: var(--tinta-gris);
+      margin: 0 0 12px;
+    }
     .galeria-cuadricula { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .galeria-cuadricula img { width: 100%; height: 190px; object-fit: cover; border-radius: 4px; }
-    .bloque-relacionado { margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--borde-claro); }
-    .bloque-relacionado h2, .bloque-mas-leido h2 { font-size: 20px; font-weight: 800; margin: 0 0 16px; color: #000000; }
-    .item-relacionado { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--borde-claro); text-decoration: none; color: inherit; }
-    .item-relacionado:hover h3 { color: var(--rojo-editorial); }
-    .item-relacionado h3 { font-size: 16px; font-weight: 600; line-height: 1.35; margin: 0 0 6px; color: #111111; }
-    .item-relacionado span { font-size: 12px; color: var(--texto-gris); }
-    .item-relacionado img { width: 135px; height: 80px; object-fit: cover; flex-shrink: 0; }
-    .bloque-mas-leido { margin-top: 40px; }
+    .galeria-cuadricula img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border: 1px solid var(--filete-suave);
+      padding: 3px;
+      background: var(--papel-tarjeta);
+    }
+
+    /* Bloques inferiores estilo hemeroteca */
+    .bloque-relacionado {
+      margin-top: 42px;
+      padding-top: 22px;
+      border-top: 3px double var(--tinta-negra);
+    }
+    .bloque-relacionado h2, .bloque-mas-leido h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-top: 2px solid var(--tinta-negra);
+      border-bottom: 1px solid var(--tinta-negra);
+      border-left: 4px solid var(--rojo-prensa);
+      padding: 6px 0 6px 10px;
+      margin: 0 0 18px;
+      color: var(--tinta-negra);
+    }
+    .item-relacionado {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--filete-suave);
+      text-decoration: none;
+      color: inherit;
+    }
+    .item-relacionado:last-child { border-bottom: none; }
+    .item-relacionado:hover h3 { color: var(--rojo-prensa); }
+    .item-relacionado h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0 0 6px;
+      color: var(--tinta-negra);
+    }
+    .item-relacionado span { font-size: 12px; color: var(--tinta-gris); }
+    .item-relacionado img {
+      width: 135px;
+      height: 80px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--filete-suave);
+    }
+
+    .bloque-mas-leido { margin-top: 38px; }
     .grid-ranking { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
-    .item-ranking { display: flex; gap: 14px; align-items: flex-start; text-decoration: none; color: inherit; padding-bottom: 14px; border-bottom: 1px solid var(--borde-claro); }
-    .numero-ranking { font-size: 22px; font-weight: 800; color: var(--rojo-editorial); line-height: 1; min-width: 18px; }
-    .item-ranking p { margin: 0; font-size: 14px; line-height: 1.4; font-weight: 600; color: #111111; }
-    .item-ranking:hover p { color: var(--rojo-editorial); }
+    .item-ranking {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      text-decoration: none;
+      color: inherit;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--filete-suave);
+    }
+    .numero-ranking {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--rojo-prensa);
+      line-height: 1;
+      min-width: 18px;
+    }
+    .item-ranking p {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14.5px;
+      line-height: 1.4;
+      font-weight: 700;
+      color: var(--tinta-negra);
+    }
+    .item-ranking:hover p { color: var(--rojo-prensa); }
+
+    /* Sidebar con recuadro redondeado estilo El Fronterizo */
     .sidebar-articulo { position: sticky; top: 20px; }
     .caja-banner-vertical { margin-bottom: 24px; text-align: center; }
     .caja-banner-vertical:empty { display: none !important; }
-    .titulo-barra-lateral { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; border-left: 4px solid #000000; padding-left: 10px; margin: 0 0 16px; color: #000000; }
-    .item-lateral { display: flex; gap: 12px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--borde-claro); text-decoration: none; color: inherit; }
-    .item-lateral:last-child { border-bottom: none; }
-    .item-lateral img { width: 105px; height: 68px; object-fit: cover; flex-shrink: 0; }
-    .item-lateral h4 { margin: 0; font-size: 13.5px; line-height: 1.35; font-weight: 600; color: #111111; }
-    .item-lateral:hover h4 { color: var(--rojo-editorial); }
+    .recuadro-lateral-prensa {
+      border: 1.5px solid var(--tinta-negra);
+      border-radius: 12px;
+      padding: 18px;
+      background-color: var(--papel-tarjeta);
+    }
+    .titulo-barra-lateral {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-align: center;
+      border-bottom: 1.5px solid var(--tinta-negra);
+      padding-bottom: 8px;
+      margin: 0 0 16px;
+      color: var(--tinta-negra);
+    }
+    .item-lateral {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--filete-suave);
+      text-decoration: none;
+      color: inherit;
+    }
+    .item-lateral:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .item-lateral img {
+      width: 100px;
+      height: 66px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--filete-suave);
+    }
+    .item-lateral h4 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 13.5px;
+      line-height: 1.35;
+      font-weight: 700;
+      color: var(--tinta-negra);
+    }
+    .item-lateral:hover h4 { color: var(--rojo-prensa); }
+
     .barra-compartir-movil { display: none; }
     @media (max-width: 960px) {
       .grid-lectura { grid-template-columns: 1fr; gap: 32px; }
-      .sidebar-articulo { position: static; border-top: 2px solid #000000; padding-top: 24px; }
+      .columna-articulo-principal { padding-right: 0; border-right: none; }
+      .sidebar-articulo { position: static; }
       .cabecera-articulo h1 { font-size: 1.75rem; }
       .grid-ranking { grid-template-columns: 1fr; }
     }
     @media (max-width: 768px) {
       body { padding-bottom: 60px; }
-      .barra-compartir-movil { position: fixed; bottom: 0; left: 0; width: 100%; background: #ffffff; border-top: 1px solid #d1d5db; display: flex; gap: 10px; padding: 8px 12px; box-shadow: 0 -4px 12px rgba(0,0,0,0.08); z-index: 9998; }
-      .barra-compartir-movil a, .barra-compartir-movil button { flex: 1; text-align: center; padding: 10px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; border: none; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
-      .btn-wa-movil { background: #25D366; color: #ffffff; }
-      .btn-copy-movil { background: #111827; color: #ffffff; }
+      .barra-compartir-movil {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: var(--papel-tarjeta);
+        border-top: 2px solid var(--tinta-negra);
+        display: flex;
+        gap: 10px;
+        padding: 8px 12px;
+        box-shadow: 0 -4px 12px rgba(0,0,0,0.12);
+        z-index: 9998;
+      }
+      .barra-compartir-movil a, .barra-compartir-movil button {
+        flex: 1;
+        text-align: center;
+        padding: 10px;
+        border-radius: 4px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .btn-wa-movil { background: #1e8e3e; color: #ffffff; }
+      .btn-copy-movil { background: var(--tinta-negra); color: #f8f5ed; }
     }
   </style>
 </head>
@@ -89,23 +363,24 @@
         <a href="/index.html"><img src="/images/header-bg.jpg" alt="Pasó En Juárez Header" class="header-banner-img" loading="eager"></a>
       </div>
     </div>
-    <div class="barra-widgets-oficial" style="background: #0f172a; color: #f8fafc; padding: 8px 15px; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid #cc0000;">
-      <div id="widget-fecha" style="font-weight: 500;">📅 Cargar fecha...</div>
+    <div class="barra-widgets-oficial" style="padding: 8px 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div id="widget-director">👤 Director General: Juan Manuel Carmona Escárcega</div>
+      <div id="widget-fecha">📅 Cargar fecha...</div>
       <div id="widget-clima-container" style="display: flex; align-items: center; gap: 8px;">
         <span style="font-size: 1.2rem;">🌤️</span>
         <div style="display: flex; flex-direction: column; line-height: 1.2;">
-          <span id="clima-principal" style="font-size: 0.85rem; font-weight: 600;">Juárez: Cargando...</span>
-          <span id="clima-detalles" style="font-size: 0.75rem; color: #94a3b8;">Sensación y humedad...</span>
+          <span id="clima-principal" style="font-size: 0.85rem; font-weight: 700;">Juárez: Cargando...</span>
+          <span id="clima-detalles" style="font-size: 0.75rem;">Sensación y humedad...</span>
         </div>
       </div>
-      <div id="widget-dolar" style="font-weight: 500;">💵 Dólar: Cargando...</div>
-      <div id="widget-puentes" style="font-weight: 500; position: relative; display: inline-block;">
-        <button id="btn-menu-puentes" style="background: transparent; border: none; color: #f8fafc; font-size: 0.85rem; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 5px;">🚗 Puentes en Vivo ▾</button>
-        <div id="dropdown-puentes" style="display: none; position: absolute; top: 100%; right: 0; background: #0f172a; border: 1px solid #334155; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 1000; min-width: 260px; padding: 6px 0; margin-top: 5px;">
-          <a href="https://www.youtube.com/@fpfch/streams" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #1e293b;">• Canal General FPFCH</a>
-          <a href="https://www.youtube.com/watch?v=mp3RS0y77tY" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #1e293b;">• Puente Libre (Córdova)</a>
-          <a href="https://www.youtube.com/@fpfch/streams" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #1e293b;">• Puente Paso del Norte (Santa Fe)</a>
-          <a href="https://www.youtube.com/watch?v=GC5RY3zipa4" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem;">• Puente Zaragoza</a>
+      <div id="widget-dolar">💵 Dólar: Cargando...</div>
+      <div id="widget-puentes" style="position: relative; display: inline-block;">
+        <button id="btn-menu-puentes" style="background: transparent; border: none; font-family: inherit; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 5px;">🚗 Puentes en Vivo ▾</button>
+        <div id="dropdown-puentes" style="display: none; position: absolute; top: 100%; right: 0; background: #141413; border: 1px solid #3d3b37; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 1000; min-width: 260px; padding: 6px 0; margin-top: 5px;">
+          <a href="https://www.youtube.com/@fpfch/streams" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #f8f5ed; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #2b2926;">• Canal General FPFCH</a>
+          <a href="https://www.youtube.com/watch?v=mp3RS0y77tY" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #f8f5ed; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #2b2926;">• Puente Libre (Córdova)</a>
+          <a href="https://www.youtube.com/@fpfch/streams" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #f8f5ed; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #2b2926;">• Puente Paso del Norte (Santa Fe)</a>
+          <a href="https://www.youtube.com/watch?v=GC5RY3zipa4" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #f8f5ed; text-decoration: none; font-size: 0.85rem;">• Puente Zaragoza</a>
         </div>
       </div>
     </div>
@@ -133,9 +408,9 @@
   <main class="contenedor-editorial" id="articulo-principal">
     <div id="cabecera-detalle-container"></div>
     <div class="grid-lectura">
-      <div>
+      <div class="columna-articulo-principal">
         <article id="noticia-detalle-container">
-          <div style="text-align: center; padding: 60px 20px; color: #6b7280;"><p>Cargando noticia...</p></div>
+          <div style="text-align: center; padding: 60px 20px; color: #3d3b37;"><p>Cargando noticia...</p></div>
         </article>
         <section class="bloque-relacionado" id="seccion-relacionadas" style="display: none;">
           <h2>Relacionado</h2>
@@ -146,7 +421,7 @@
           <div class="grid-ranking" id="contenedor-mas-leido"></div>
         </section>
         <div style="margin-top: 34px;">
-          <a href="/index.html" style="background: #111827; color: #ffffff; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: 600; font-size: 14px; display: inline-block;">← Volver a la portada</a>
+          <a href="/index.html" style="background: var(--tinta-negra); color: #f8f5ed; padding: 10px 20px; border-radius: 2px; text-decoration: none; font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 14px; display: inline-block;">← Volver a la primera plana</a>
         </div>
       </div>
       <aside class="sidebar-articulo">
@@ -154,7 +429,7 @@
         <div class="caja-banner-vertical" data-posicion-anuncio="1"></div>
         <div class="caja-banner-vertical" data-posicion-anuncio="2"></div>
         <div class="caja-banner-vertical" data-posicion-anuncio="3"></div>
-        <div id="bloque-lateral-noticias" style="display: none;">
+        <div id="bloque-lateral-noticias" class="recuadro-lateral-prensa" style="display: none;">
           <h3 class="titulo-barra-lateral">MÁS DE PASÓ EN JUÁREZ</h3>
           <div id="contenedor-lateral-noticias"></div>
         </div>
@@ -167,8 +442,8 @@
     <button type="button" id="btn-copiar-enlace" class="btn-copy-movil">🔗 Copiar enlace</button>
   </div>
 
-  <footer style="text-align: center; padding: 28px 20px; color: #6b7280; font-size: 0.85rem; border-top: 1px solid #e5e7eb; margin-top: 40px;">
-    <p>&copy; 2026 PasóEnJuárez. Periódico digital independiente en Ciudad Juárez, Chihuahua. | <a href="/contacto.html" style="color:#111111; text-decoration:underline;">Contacto y Reporte Ciudadano</a></p>
+  <footer style="background: #eae3d5; border-top: 3px double #141413; text-align: center; padding: 28px 20px; color: #3d3b37; font-family: Georgia, 'Times New Roman', serif; margin-top: 40px;">
+    <p>&copy; 2026 PasóEnJuárez. Periódico digital independiente en Ciudad Juárez, Chihuahua. | <a href="/contacto.html" style="color:#b81414; text-decoration:none; font-weight:700;">Contacto y Reporte Ciudadano</a></p>
   </footer>
 
   <script>
@@ -284,7 +559,7 @@
           const foto = an ? (an.imagen_desktop || an.imagen) : null;
           if (an && foto) {
             el.style.display = 'block';
-            el.innerHTML = `<a href="${an.link || '#'}" target="_blank" rel="noopener"><img src="${foto}" alt="${an.nombre || 'Anuncio'}" loading="lazy" style="width:100%; border-radius:4px;"></a><small style="display:block; font-size:10px; color:#888; text-transform:uppercase; margin-top:4px;">Publicidad</small>`;
+            el.innerHTML = `<a href="${an.link || '#'}" target="_blank" rel="noopener"><img src="${foto}" alt="${an.nombre || 'Anuncio'}" loading="lazy" style="width:100%; border-radius:4px;"></a><small style="display:block; font-size:10px; color:#555; text-transform:uppercase; margin-top:4px;">Publicidad</small>`;
           }
         });
       } catch (e) {}
@@ -361,13 +636,13 @@
 
     async function cargarDetalleNoticia() {
       const id = obtenerIdDesdeUrl(), cont = document.getElementById('noticia-detalle-container');
-      if (!id) { cont.innerHTML = `<p style="color:#cc0000;padding:20px;">No se especificó ningún ID de noticia.</p>`; return; }
+      if (!id) { cont.innerHTML = `<p style="color:#b81414;padding:20px;">No se especificó ningún ID de noticia.</p>`; return; }
       const cNota = sessionStorage.getItem(`cache_nota_${id}`);
       if (cNota) { const p = JSON.parse(cNota); if (Date.now() - p.timestamp < CACHE_TTL_MS && p.nota) { renderizarDetalleNota(p.nota, cont); return; } }
       if (!supabaseClient) return;
       let { data: nota } = await supabaseClient.from('Noticias').select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url').eq('id', id).single();
       if (!nota) { const r = await supabaseClient.from('noticias').select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url').eq('id', id).single(); nota = r.data; }
-      if (!nota) { cont.innerHTML = `<p style="color:#cc0000;padding:20px;">La noticia solicitada no existe.</p>`; return; }
+      if (!nota) { cont.innerHTML = `<p style="color:#b81414;padding:20px;">La noticia solicitada no existe.</p>`; return; }
       sessionStorage.setItem(`cache_nota_${id}`, JSON.stringify({ timestamp: Date.now(), nota }));
       renderizarDetalleNota(nota, cont);
     }
