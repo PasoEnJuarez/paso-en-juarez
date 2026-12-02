@@ -37,10 +37,8 @@ export default async function handler(req, res) {
             desc = nota.contenido.replace(/<[^>]*>/g, '').substring(0, 160) + '...';
           }
           
-          // Buscar en todos los campos posibles donde guardes imágenes
           const textoImagenes = nota.imagen_url || nota.galeria || nota.imagen || nota.imagenes;
           if (textoImagenes) {
-            // Limpia y separa por comas o saltos de línea por si hay varias
             let listaFotos = Array.isArray(textoImagenes) 
               ? textoImagenes 
               : String(textoImagenes).split(/[,\n]+/);
@@ -49,7 +47,6 @@ export default async function handler(req, res) {
               .map(img => String(img).replace(/\\/g, '/').trim())
               .filter(img => img.length > 0);
 
-            // GARANTÍA: Si hay una o más fotos, toma EXCLUSIVAMENTE LA PRIMERA ([0])
             if (listaFotos.length > 0) {
               image = listaFotos[0].replace('https://akwnmorymjhthdkcebri.supabase.co', 'https://api.pasoenjuarez.com');
             }
@@ -65,13 +62,15 @@ export default async function handler(req, res) {
     const filePath = path.join(process.cwd(), 'noticia.html');
     let html = fs.readFileSync(filePath, 'utf8');
 
-    // Reemplazo robusto y blindado para asegurar que inyecte título, descripción e imagen sin fallar
+    const safeTitle = title.replace(/"/g, '&quot;');
+    const safeDesc = desc.replace(/"/g, '&quot;');
+
     html = html
-      .replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
-      .replace(/<meta\s+property=["']og:title["'][\s\S]*?\/?>/i, `<meta property="og:title" content="${title}">`)
-      .replace(/<meta\s+property=["']og:description["'][\s\S]*?\/?>/i, `<meta property="og:description" content="${desc}">`)
-      .replace(/<meta\s+property=["']og:image["'][\s\S]*?\/?>/i, `<meta property="og:image" content="${image}">`)
-      .replace(/<meta\s+property=["']og:url["'][\s\S]*?\/?>/i, `<meta property="og:url" content="${url}">`);
+      .replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${title}</title>`)
+      .replace(/<meta\s+property=["']og:title["'][\s\S]*?\/?>/i, () => `<meta property="og:title" content="${safeTitle}">`)
+      .replace(/<meta\s+property=["']og:description["'][\s\S]*?\/?>/i, () => `<meta property="og:description" content="${safeDesc}">`)
+      .replace(/<meta\s+property=["']og:image["'][\s\S]*?\/?>/i, () => `<meta property="og:image" content="${image}">`)
+      .replace(/<meta\s+property=["']og:url["'][\s\S]*?\/?>/i, () => `<meta property="og:url" content="${url}">`);
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=86400');
