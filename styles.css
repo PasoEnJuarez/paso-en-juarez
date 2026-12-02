@@ -493,3 +493,16 @@ footer {
   white-space: pre-line;
   margin-bottom: 20px;
 }
+
+/* ADAPTACIÓN RESPONSIVA DEL CARRUSEL SUPERIOR */
+@media (max-width: 960px) {
+  .slide-carrusel-top {
+    flex: 0 0 calc(50% - 9px) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .slide-carrusel-top {
+    flex: 0 0 100% !important;
+  }
+}
