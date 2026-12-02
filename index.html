@@ -141,12 +141,12 @@
       padding: 0 16px;
     }
 
-    /* 1. Tira superior de 4 tarjetas destacadas por categoría */
+    /* 1. Contenedor del Carrusel Superior de Destacadas */
     .tira-destacadas {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 20px;
-      padding-bottom: 26px;
+      display: block;
+      position: relative;
+      overflow: hidden;
+      padding-bottom: 24px;
       margin-bottom: 28px;
       border-bottom: 1px solid var(--borde-claro);
     }
@@ -158,7 +158,7 @@
     .card-top-img {
       position: relative;
       width: 100%;
-      height: 148px;
+      height: 152px;
       background: #111;
       overflow: hidden;
       margin-bottom: 10px;
@@ -176,7 +176,7 @@
       position: absolute;
       bottom: 8px;
       left: 8px;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.85);
       color: #ffffff;
       font-size: 10.5px;
       font-weight: 700;
@@ -446,14 +446,12 @@
     .btn-pag:disabled { opacity: 0.4; pointer-events: none; }
 
     @media (max-width: 1024px) {
-      .tira-destacadas { grid-template-columns: repeat(2, 1fr); }
       .bloque-hero-cnn { grid-template-columns: 1fr; }
       .columna-desarrollo { border-left: none; padding-left: 0; border-top: 2px solid #000; padding-top: 18px; }
       .bloque-inferior-grid { grid-template-columns: 1fr; }
       .sidebar-portada { border-left: none; padding-left: 0; }
     }
     @media (max-width: 640px) {
-      .tira-destacadas { grid-template-columns: 1fr; }
       .grid-noticias-cards { grid-template-columns: 1fr; }
       .hero-foto-centro img { height: 240px; }
       .hero-texto-izq h1 { font-size: 24px; }
@@ -531,8 +529,8 @@
   <!-- CONTENEDOR EDITORIAL DE PORTADA -->
   <div class="contenedor-portada">
 
-    <!-- 1. TIRA SUPERIOR DE 4 DESTACADAS POR CATEGORÍA -->
-    <section id="contenedor-destacadas-grid" class="tira-destacadas">
+    <!-- 1. CARRUSEL SUPERIOR DE NOTICIAS DESTACADAS -->
+    <section id="contenedor-destacadas-grid" class="tira-destacadas" aria-label="Noticias destacadas en movimiento">
       <p style="color: #6b7280; font-size: 0.9rem;">Cargando noticias destacadas...</p>
     </section>
 
