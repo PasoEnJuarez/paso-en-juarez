@@ -5,27 +5,10 @@
   display: none !important;
 }
 
-/* RESERVA DE ESPACIO PARA CONTENEDORES DE BANNERS (EVITA SHIFTS / CLS) */
-.caja-banner-vertical {
-  width: 100%;
-  min-height: 600px;
-  aspect-ratio: 170 / 600;
-}
-
-.caja-banner-movil {
-  width: 100%;
-  min-height: 100px;
-  aspect-ratio: 600 / 150;
-}
-
-/* LIMPIEZA DE BANNERS SIN CONTENIDO (ADSENSE / BANNERS VACÍOS) */
-.caja-banner-vertical:empty, 
-.caja-banner-movil:empty {
-  display: none !important;
-}
-
 /* RESET UNIVERSAL */
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -35,6 +18,12 @@ body {
   font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
   background-color: #f1f5f9;
   color: #1e293b;
+}
+
+/* LIMPIEZA DE BANNERS SIN CONTENIDO (ADSENSE / BANNERS VACÍOS) */
+.caja-banner-vertical:empty,
+.caja-banner-movil:empty {
+  display: none !important;
 }
 
 /* ENCABEZADO OFICIAL */
@@ -132,9 +121,8 @@ header nav a.active {
   color: #f8fafc;
   font-size: 0.95rem;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-  box-sizing: border-box;
   outline: none;
-  transition: all 0.3s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .buscador-publico-wrapper input::placeholder {
@@ -167,6 +155,7 @@ header nav a.active {
 }
 
 .caja-banner-vertical {
+  width: 100%;
   background-color: transparent;
   border: none;
   border-radius: 6px;
@@ -182,7 +171,8 @@ header nav a.active {
 
 .caja-banner-vertical img {
   width: 100%;
-  height: 100%;
+  height: auto;
+  max-height: 600px;
   object-fit: cover;
   display: block;
   border-radius: 4px;
@@ -205,7 +195,7 @@ header nav a.active {
   background: #ffffff;
   border-radius: 8px;
   padding: 20px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   border-left: 4px solid transparent;
   display: flex;
   flex-direction: column;
@@ -261,7 +251,7 @@ header nav a.active {
   background-color: #ffffff;
   padding: 20px;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   border-top: 4px solid #111827;
 }
 
@@ -349,31 +339,27 @@ header nav a.active {
   100% { transform: rotate(360deg); }
 }
 
-/* RESPONSIVE Y ADAPTACIÓN MÓVIL PARA BANNERS */
+/* BANNERS HORIZONTALES PARA MÓVIL */
+.caja-banner-movil {
+  display: none;
+  width: 100%;
+  background-color: transparent;
+  border: none;
+  border-radius: 6px;
+  margin: 15px 0;
+  overflow: hidden;
+}
+
 @media (max-width: 1100px) {
   .columna-publicidad {
     display: none !important;
   }
-}
 
-@media (max-width: 900px) {
-  .contenedor-noticias {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* BANNERS HORIZONTALES PARA MÓVIL */
-@media (max-width: 1100px) {
-  .caja-banner-movil {
+  .caja-banner-movil:not(:empty) {
     display: block;
-    width: 100%;
     max-height: 100px;
-    background-color: transparent;
-    border: none;
-    border-radius: 6px;
-    margin: 15px 0;
-    overflow: hidden;
   }
+
   .caja-banner-movil img {
     width: 100%;
     height: 100px;
@@ -381,9 +367,9 @@ header nav a.active {
   }
 }
 
-@media (min-width: 1101px) {
-  .caja-banner-movil {
-    display: none !important;
+@media (max-width: 900px) {
+  .contenedor-noticias {
+    grid-template-columns: 1fr;
   }
 }
 
