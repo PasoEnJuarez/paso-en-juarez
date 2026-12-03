@@ -127,7 +127,11 @@
     .barra-buscador-editorial {
       max-width: 1220px;
       margin: 14px auto 0;
-@@ -96,22 +126,23 @@
+      padding: 0 16px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .barra-buscador-editorial input {
       width: 100%;
       max-width: 340px;
       padding: 8px 14px;
@@ -159,7 +163,8 @@
       max-width: 1220px;
       margin: 12px auto 0;
       padding: 10px 18px;
-@@ -120,48 +151,56 @@
+      display: none;
+      justify-content: space-between;
       align-items: center;
       gap: 12px;
       font-size: 14px;
@@ -225,7 +230,14 @@
     }
     .card-top-img img {
       width: 100%;
-@@ -176,8 +215,8 @@
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.25s ease;
+    }
+    .card-top-destacada:hover .card-top-img img {
+      transform: scale(1.03);
+    }
+    .badge-cat-img {
       position: absolute;
       bottom: 8px;
       left: 8px;
@@ -236,7 +248,8 @@
       font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
-@@ -186,127 +225,153 @@
+      padding: 3px 7px;
+      letter-spacing: 0.4px;
     }
     .card-top-destacada h4 {
       margin: 0 0 6px;
@@ -430,7 +443,8 @@
       min-width: 54px;
       padding-top: 2px;
     }
-@@ -315,40 +380,53 @@
+    .item-desarrollo img {
+      width: 82px;
       height: 56px;
       object-fit: cover;
       flex-shrink: 0;
@@ -492,7 +506,12 @@
     }
     .card-noticia-cnn img {
       width: 100%;
-@@ -361,31 +439,32 @@
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.25s ease;
+    }
+    .card-noticia-cnn:hover img { transform: scale(1.03); }
+    .badge-minuto {
       position: absolute;
       bottom: 8px;
       left: 8px;
@@ -534,7 +553,15 @@
       padding-left: 24px;
     }
     .caja-banner-vertical {
-@@ -401,26 +480,29 @@
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .caja-banner-vertical:empty,
+    .caja-banner-movil:empty {
+      display: none !important;
+    }
+    .item-sidebar-portada {
+      display: flex;
       gap: 12px;
       margin-bottom: 14px;
       padding-bottom: 14px;
@@ -569,7 +596,8 @@
     }
 
     /* Paginación limpia */
-@@ -429,30 +511,32 @@
+    .paginacion-editorial {
+      grid-column: 1 / -1;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -609,7 +637,17 @@
       .hero-foto-centro img { height: 240px; }
       .hero-texto-izq h1 { font-size: 24px; }
     }
-@@ -470,27 +554,27 @@
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO OFICIAL (CONSERVADO) -->
+  <header class="header-oficial">
+    <div class="banner-imagen-full">
+      <div class="banner-img-container">
+        <a href="/">
+          <img src="images/header-bg.jpg" alt="Pasó En Juárez Header" class="header-banner-img" loading="eager" fetchpriority="high">
+        </a>
       </div>
     </div>
 
@@ -651,7 +689,32 @@
         </div>
       </div>
     </div>
-@@ -523,15 +607,15 @@
+
+    <!-- MENÚ DE NAVEGACIÓN -->
+    <nav id="menu-navegacion" aria-label="Menú principal de categorías">
+      <a href="index.html" class="nav-btn active" data-categoria="todas">Inicio</a>
+      <a href="index.html?cat=seguridad" class="nav-btn" data-categoria="seguridad">Seguridad</a>
+      <a href="index.html?cat=economia" class="nav-btn" data-categoria="economia">Economía</a>
+      <a href="index.html?cat=local" class="nav-btn" data-categoria="local">Local</a>
+      <a href="index.html?cat=politica" class="nav-btn" data-categoria="politica">Política</a>
+      <a href="index.html?cat=tecnologia" class="nav-btn" data-categoria="tecnologia">Tecnología</a>
+      <a href="index.html?cat=medio%20ambiente" class="nav-btn" data-categoria="medio ambiente">Medio Ambiente</a>
+      <a href="index.html?cat=historia" class="nav-btn" data-categoria="historia">Historia</a>
+      <a href="index.html?cat=migracion" class="nav-btn" data-categoria="migracion">Migración</a>
+      <a href="index.html?cat=clima" class="nav-btn" data-categoria="clima">Clima</a>
+      <a href="index.html?cat=cultura" class="nav-btn" data-categoria="cultura">Cultura</a>
+      <a href="/contacto.html" class="nav-btn" data-externo="true">Contacto</a>
+    </nav>
+  </header>
+
+  <!-- CINTILLO ROJO URGENTE -->
+  <div class="cintillo-urgente" id="cintillo-urgente">
+    <div>
+      <strong>URGENTE</strong>
+      <a href="#" id="link-urgente">Cargando última noticia de Ciudad Juárez...</a>
+    </div>
+    <span style="cursor:pointer; font-weight:bold;" onclick="document.getElementById('cintillo-urgente').style.display='none'">✕</span>
+  </div>
 
   <!-- BUSCADOR RÁPIDO -->
   <div class="barra-buscador-editorial">
@@ -669,7 +732,20 @@
     </section>
 
     <!-- BANNER MÓVIL 1 -->
-@@ -552,7 +636,7 @@
+    <div class="caja-banner-movil caja-banner-vertical" data-posicion-anuncio="0" style="margin-bottom: 20px;"></div>
+
+    <!-- 2. BLOQUE HERO ASIMÉTRICO (NOTICIA PRINCIPAL + EN DESARROLLO) -->
+    <section class="bloque-hero-cnn" id="bloque-hero-principal">
+      <div id="hero-col-izq" class="hero-texto-izq"></div>
+      <div id="hero-col-centro" class="hero-foto-centro"></div>
+      <aside class="columna-desarrollo">
+        <h2 class="titulo-seccion-cnn">EN DESARROLLO</h2>
+        <div id="lista-en-desarrollo"></div>
+      </aside>
+    </section>
+
+    <!-- 3. MÁS NOTICIAS (3 COLUMNAS) + SIDEBAR (ANUNCIOS + NO TE PIERDAS ESTO) -->
+    <div class="bloque-inferior-grid">
       <main>
         <h2 class="titulo-seccion-cnn">MÁS NOTICIAS EN CIUDAD JUÁREZ</h2>
         <div class="grid-noticias-cards contenedor-noticias">
@@ -678,7 +754,19 @@
         </div>
       </main>
 
-@@ -572,24 +656,24 @@
+      <aside class="sidebar-portada">
+        <div class="caja-banner-vertical" data-posicion-anuncio="0"></div>
+        <div class="caja-banner-vertical" data-posicion-anuncio="1"></div>
+        <div class="caja-banner-vertical" data-posicion-anuncio="2"></div>
+        <div class="caja-banner-vertical" data-posicion-anuncio="3"></div>
+
+        <h2 class="titulo-seccion-cnn">NO TE PIERDAS ESTO</h2>
+        <div id="lista-no-te-pierdas"></div>
+      </aside>
+    </div>
+
+    <!-- BANNER MÓVIL 2 -->
+    <div class="caja-banner-movil caja-banner-vertical" data-posicion-anuncio="1" style="margin-top: 24px;"></div>
 
   </div>
 
