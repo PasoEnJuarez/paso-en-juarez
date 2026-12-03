@@ -12,7 +12,7 @@ let intervaloCarruselTop = null;
 let indiceCarruselTop = 0;
 
 const cacheNoticias = new Map();
-const CACHE_TTL_MS = 15 * 60 * 1000;
+const CACHE_TTL_MS = 10 * 60 * 1000;
 
 function generarSlug(texto) {
   if (!texto) return 'noticia';
@@ -41,8 +41,10 @@ function obtenerListaFotos(nota) {
   if (!nota) return [];
   const textoImagenes = nota.imagen_url || nota.galeria;
   if (!textoImagenes) return [];
-  let listaFotos = Array.isArray(textoImagenes) ? textoImagenes : String(textoImagenes).split(',');
-  return listaFotos.map(img => String(img).replace(/\\/g, '/').trim()).filter(img => img.length > 0);
+  const listaFotos = Array.isArray(textoImagenes) ? textoImagenes : String(textoImagenes).split(',');
+  return listaFotos
+    .map(img => String(img).replace(/\\/g, '/').trim())
+    .filter(img => img.length > 0);
 }
 
 function obtenerYouTubeId(videoUrl) {
@@ -73,8 +75,6 @@ function abrirModalNoticia(idNota, tituloOpcional = '') {
 }
 
 async function inicializarPublicidad() {
-  if (!supabaseClient) return;
-
   try {
     let anuncios = null;
     const cacheAnuncios = localStorage.getItem('cache_anuncios_v2');
@@ -84,12 +84,18 @@ async function inicializarPublicidad() {
     if (cacheAnuncios && cacheTime && (ahora - Number(cacheTime) < CACHE_TTL_MS)) {
       anuncios = JSON.parse(cacheAnuncios);
     } else {
-      const { data, error } = await supabaseClient
-        .from('Anuncios')
-        .select('posicion, imagen_desktop, imagen_movil, link, nombre');
-        
-      if (!error && data) {
-        anuncios = data;
+      const res = await fetch('/api/feed?tipo=anuncios');
+      if (res.ok) {
+        const json = await res.json();
+        anuncios = json.anuncios || [];
+      } else if (supabaseClient) {
+        const { data } = await supabaseClient
+          .from('Anuncios')
+          .select('posicion, imagen_desktop, imagen_movil, imagen, link, nombre');
+        anuncios = data || [];
+      }
+
+      if (anuncios) {
         localStorage.setItem('cache_anuncios_v2', JSON.stringify(anuncios));
         localStorage.setItem('cache_anuncios_time', ahora.toString());
       }
@@ -97,19 +103,19 @@ async function inicializarPublicidad() {
 
     if (!anuncios) return;
 
-    const espaciosEscritorio = document.querySelectorAll('.sidebar-portada .caja-banner-vertical');
+    const espaciosEscritorio = document.querySelectorAll('.sidebar-portada .caja-banner-vertical, .columna-publicidad .caja-banner-vertical');
     espaciosEscritorio.forEach((contenedor) => {
       const index = Number(contenedor.getAttribute('data-posicion-anuncio'));
       const anuncio = anuncios.find(a => Number(a.posicion) === index);
-      let foto = anuncio ? anuncio.imagen_desktop : null;
-      
+      const foto = anuncio ? (anuncio.imagen_desktop || anuncio.imagen) : null;
+
       if (anuncio && foto) {
         contenedor.style.display = 'block';
         contenedor.innerHTML = `
           <a href="${anuncio.link || '#'}" target="_blank" rel="noopener noreferrer" class="enlace-banner-publicitario" style="display:block;">
             <img src="${foto}" alt="${anuncio.nombre || 'Anuncio'}" style="width:100%; height:auto; object-fit:cover; border-radius:4px;" loading="lazy">
           </a>
-          <small style="display:block; font-size:10px; color:#888; text-transform:uppercase; margin-top:4px;">Publicidad</small>`;
+          <small style="display:block; font-size:10px; color:#555; text-transform:uppercase; margin-top:4px;">Publicidad</small>`;
 
         const enlace = contenedor.querySelector('.enlace-banner-publicitario');
         if (enlace) {
@@ -127,7 +133,7 @@ async function inicializarPublicidad() {
       if (indexStr !== null) {
         const index = Number(indexStr);
         const anuncio = anuncios.find(a => Number(a.posicion) === index);
-        let fotoMovil = anuncio ? anuncio.imagen_movil : null;
+        const fotoMovil = anuncio ? (anuncio.imagen_movil || anuncio.imagen_desktop || anuncio.imagen) : null;
 
         if (anuncio && fotoMovil) {
           contenedor.style.display = 'block';
@@ -146,7 +152,6 @@ async function inicializarPublicidad() {
         }
       }
     });
-
   } catch (err) {
     console.error("Error al cargar publicidad:", err);
   }
@@ -161,12 +166,12 @@ async function inicializarWidgetsGlobales() {
 
   const elClimaPrincipal = document.getElementById('clima-principal');
   const elClimaDetalles = document.getElementById('clima-detalles');
-  
+
   if (elClimaPrincipal && elClimaDetalles) {
     try {
       const resClima = await fetch('https://api.open-meteo.com/v1/forecast?latitude=31.6904&longitude=-106.4245&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code');
       const dataClima = await resClima.json();
-      
+
       if (dataClima && dataClima.current) {
         const temp = Math.round(dataClima.current.temperature_2m);
         const sensacion = Math.round(dataClima.current.apparent_temperature);
@@ -204,7 +209,7 @@ async function inicializarWidgetsGlobales() {
 
 async function cargarNoticiasDestacadasPorCategoria() {
   const contenedor = document.getElementById('contenedor-destacadas-grid');
-  if (!contenedor || !supabaseClient) return;
+  if (!contenedor) return;
 
   const ahora = Date.now();
   const cacheDestacadas = localStorage.getItem('cache_destacadas_v3');
@@ -222,19 +227,21 @@ async function cargarNoticiasDestacadasPorCategoria() {
   }
 
   try {
-    const { data: destacadas, error } = await supabaseClient
-      .from('Noticias')
-      .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
-      .order('created_at', { ascending: false })
-      .limit(50);
+    let ultimasPorCategoria = [];
+    const res = await fetch('/api/feed?tipo=destacadas');
+    if (res.ok) {
+      const json = await res.json();
+      ultimasPorCategoria = json.destacadas || [];
+    } else if (supabaseClient) {
+      const { data: destacadas, error } = await supabaseClient
+        .from('Noticias')
+        .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (error) throw error;
 
-    if (error) throw error;
-
-    const ultimasPorCategoria = [];
-    const categoriasVistas = new Set();
-
-    if (destacadas) {
-      for (const nota of destacadas) {
+      const categoriasVistas = new Set();
+      for (const nota of destacadas || []) {
         if (!nota.categoria) continue;
         const catNorm = nota.categoria.toLowerCase().trim();
         if (!categoriasVistas.has(catNorm)) {
@@ -277,7 +284,7 @@ function renderizarDestacadas(listaDestacadas, contenedor) {
           const resumen = (nota.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 90) + '...';
           const tituloSafe = (nota.titulo || '').replace(/'/g, "\\'");
           return `
-            <article class="card-top-destacada slide-carrusel-top" onclick="abrirModalNoticia('${nota.id}', '${tituloSafe}')" style="flex: 0 0 calc(25% - 13.5px); min-width: 240px; cursor: pointer; background: #fff;">
+            <article class="card-top-destacada slide-carrusel-top" onclick="abrirModalNoticia('${nota.id}', '${tituloSafe}')" style="flex: 0 0 calc(25% - 13.5px); min-width: 240px; cursor: pointer;">
               <div class="card-top-img">
                 <img src="${fotoUrl}" alt="${nota.titulo || 'Destacada'}" loading="lazy">
                 <span class="badge-cat-img">${nota.categoria || 'Juárez'}</span>
@@ -289,8 +296,8 @@ function renderizarDestacadas(listaDestacadas, contenedor) {
         }).join('')}
       </div>
 
-      <button type="button" id="btn-carrusel-prev" aria-label="Anterior" style="position: absolute; top: 55px; left: 6px; z-index: 10; background: rgba(17, 17, 17, 0.85); color: #fff; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 18px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">‹</button>
-      <button type="button" id="btn-carrusel-next" aria-label="Siguiente" style="position: absolute; top: 55px; right: 6px; z-index: 10; background: rgba(204, 0, 0, 0.92); color: #fff; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 18px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">›</button>
+      <button type="button" id="btn-carrusel-prev" aria-label="Anterior" style="position: absolute; top: 55px; left: 6px; z-index: 10; background: rgba(20, 20, 19, 0.85); color: #f8f5ed; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 18px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">‹</button>
+      <button type="button" id="btn-carrusel-next" aria-label="Siguiente" style="position: absolute; top: 55px; right: 6px; z-index: 10; background: rgba(184, 20, 20, 0.92); color: #f8f5ed; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 18px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">›</button>
     </div>
   `;
 
@@ -359,7 +366,6 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
   const listaDesarrollo = document.getElementById('lista-en-desarrollo');
   const listaNoTePierdas = document.getElementById('lista-no-te-pierdas');
 
-  // Cintillo rojo URGENTE siempre muestra la más reciente absoluta
   if (noticias.length > 0) {
     const cintillo = document.getElementById('cintillo-urgente');
     const linkUrgente = document.getElementById('link-urgente');
@@ -370,14 +376,12 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
     }
   }
 
-  // Si es búsqueda, filtro de categoría o página > 0, ocultamos el Hero y mostramos solo la cuadrícula completa
   if (esBusqueda || paginaActual > 0 || categoriaActual.toLowerCase() !== 'todas') {
     if (heroBloque) heroBloque.style.display = 'none';
     renderizarTarjetasGrid(noticias, contenedorGrid, esBusqueda);
     return;
   }
 
-  // Excluir en portada principal las notas que ya aparecen en el carrusel superior
   const disponibles = noticias.filter(n => !idsDestacadasTop4.has(String(n.id)));
   const pool = disponibles.length >= 4 ? disponibles : noticias;
 
@@ -389,7 +393,6 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
 
   if (heroBloque) heroBloque.style.display = 'grid';
 
-  // 1. Nota Principal Hero (índice 0 del pool sin repetir)
   const notaPrincipal = pool[0];
   const resumenHero = (notaPrincipal.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 185) + '...';
   const subNotas = pool.slice(1, 3);
@@ -404,7 +407,6 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
     `;
   }
 
-  // 2. Hero Columna Centro (Foto gigante)
   if (heroCentro) {
     const imgHero = obtenerImagenPrincipal(notaPrincipal);
     heroCentro.onclick = () => abrirModalNoticia(notaPrincipal.id);
@@ -414,7 +416,6 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
     `;
   }
 
-  // 3. Hero Columna Derecha ("EN DESARROLLO" - Notas 3 a 6 del pool)
   if (listaDesarrollo) {
     const enDesarrollo = pool.slice(3, 7);
     listaDesarrollo.innerHTML = enDesarrollo.map(nota => {
@@ -432,7 +433,6 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
     }).join('');
   }
 
-  // 4. Sidebar Derecho ("NO TE PIERDAS ESTO" - Notas 7 a 11 del pool)
   if (listaNoTePierdas) {
     const sidebarNotas = pool.slice(7, 12);
     listaNoTePierdas.innerHTML = sidebarNotas.map(nota => {
@@ -446,7 +446,6 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
     }).join('');
   }
 
-  // 5. Cuadrícula inferior "MÁS NOTICIAS EN CIUDAD JUÁREZ"
   const restoNoticias = pool.slice(7);
   renderizarTarjetasGrid(restoNoticias, contenedorGrid, false);
 }
@@ -474,7 +473,7 @@ function renderizarTarjetasGrid(noticiasAMostrar, contenedor, esResultadoBusqued
     botonesPaginacion = `
       <div class="paginacion-editorial">
         <button id="btn-Anterior" class="btn-pag" ${paginaActual === 0 ? 'disabled' : ''}>← Página Anterior</button>
-        <span style="font-size: 0.9rem; color: #555; font-weight: 700;">Página ${paginaActual + 1}</span>
+        <span style="font-size: 0.9rem; color: #3d3b37; font-weight: 700;">Página ${paginaActual + 1}</span>
         <button id="btn-Siguiente" class="btn-pag">Página Siguiente →</button>
       </div>
     `;
@@ -497,7 +496,6 @@ function renderizarTarjetasGrid(noticiasAMostrar, contenedor, esResultadoBusqued
 
 async function cargarNoticiasEnVivo(categoria = 'todas', direccion = 0) {
   const contenedorNoticias = document.querySelector('.contenedor-noticias');
-  if (!supabaseClient) return;
 
   categoriaActual = categoria;
   paginaActual += direccion;
@@ -518,24 +516,32 @@ async function cargarNoticiasEnVivo(categoria = 'todas', direccion = 0) {
   }
 
   if (contenedorNoticias) {
-    contenedorNoticias.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #666;">Cargando información...</p>`;
+    contenedorNoticias.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #3d3b37;">Cargando información...</p>`;
   }
 
   try {
-    let query = supabaseClient
-      .from('Noticias')
-      .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
-      .order('created_at', { ascending: false })
-      .range(inicio, fin);
+    let noticias = [];
+    const res = await fetch(`/api/feed?tipo=portada&cat=${encodeURIComponent(categoria)}&page=${paginaActual}`);
+    if (res.ok) {
+      const json = await res.json();
+      noticias = json.noticias || [];
+    } else if (supabaseClient) {
+      let query = supabaseClient
+        .from('Noticias')
+        .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
+        .order('created_at', { ascending: false })
+        .range(inicio, fin);
 
-    if (categoria && categoria.toLowerCase() !== 'todas') {
-      query = query.ilike('categoria', `%${categoria.trim()}%`);
+      if (categoria && categoria.toLowerCase() !== 'todas') {
+        query = query.ilike('categoria', `%${categoria.trim()}%`);
+      }
+
+      const { data, error } = await query;
+      if (error) console.error("Error al cargar noticias:", error);
+      noticias = data || [];
     }
 
-    let { data: noticias, error } = await query;
-    if (error) console.error("Error al cargar noticias:", error);
-
-    listaNoticiasCargadas = noticias || [];
+    listaNoticiasCargadas = noticias;
 
     if (listaNoticiasCargadas.length > 0 && categoria === 'todas' && paginaActual === 0) {
       try {
@@ -551,14 +557,13 @@ async function cargarNoticiasEnVivo(categoria = 'todas', direccion = 0) {
     if (!listaNoticiasCargadas.length) {
       if (paginaActual > 0) paginaActual--;
       if (contenedorNoticias) {
-        contenedorNoticias.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #555;">No hay más noticias en esta categoría.</p>`;
+        contenedorNoticias.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #3d3b37;">No hay más noticias en esta categoría.</p>`;
       }
       return;
     }
 
     renderizarPortadaCNN(listaNoticiasCargadas, contenedorNoticias, false);
     inicializarPublicidad();
-
   } catch (err) {
     console.error("Error general:", err);
   }
@@ -606,13 +611,13 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       paginaActual = 0;
-      
+
       const nuevaUrl = cat === 'todas' ? window.location.pathname : `?cat=${encodeURIComponent(cat)}`;
       window.history.pushState({ path: nuevaUrl }, '', nuevaUrl);
 
       const inputBuscador = document.getElementById('input-buscador-publico');
       if (inputBuscador) inputBuscador.value = '';
-      
+
       cargarNoticiasEnVivo(cat, 0);
     });
   });
@@ -637,8 +642,9 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       if (noticiasFiltradas.length === 0) {
-        document.getElementById('bloque-hero-principal').style.display = 'none';
-        contenedorNoticias.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #555;">No se encontraron noticias con "${e.target.value}"</p>`;
+        const heroEl = document.getElementById('bloque-hero-principal');
+        if (heroEl) heroEl.style.display = 'none';
+        contenedorNoticias.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #3d3b37;">No se encontraron noticias con "${e.target.value}"</p>`;
         return;
       }
 
