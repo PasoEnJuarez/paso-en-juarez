@@ -66,16 +66,10 @@
 
   <link rel="preconnect" href="https://api.pasoenjuarez.com">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="styles.css?v=3">
   <link rel="stylesheet" href="styles.css?v=5">
 
   <style>
     :root {
-      --bg-blanco: #ffffff;
-      --texto-negro: #111111;
-      --texto-gris: #555555;
-      --rojo-cnn: #cc0000;
-      --borde-claro: #e5e7eb;
       --papel-periodico: #f3eee4;
       --papel-tarjeta: #f8f5ed;
       --tinta-negra: #141413;
@@ -87,8 +81,6 @@
 
     /* Fondo con textura de papel periódico impreso (cero peso extra de red) */
     body {
-      background-color: var(--bg-blanco) !important;
-      color: var(--texto-negro) !important;
       background-color: var(--papel-periodico) !important;
       background-image:
         radial-gradient(rgba(20, 20, 19, 0.035) 1px, transparent 0),
@@ -101,8 +93,7 @@
       margin: 0;
     }
 
-    /* Buscador limpio estilo barra editorial */
-    /* Cintillo de datos estilo El Fronterizo (Director, Fecha, Clima, Dólar) */
+    /* Cintillo de datos estilo periódico impreso */
     .barra-widgets-oficial {
       background-color: var(--papel-tarjeta) !important;
       color: var(--tinta-negra) !important;
@@ -135,10 +126,6 @@
       width: 100%;
       max-width: 340px;
       padding: 8px 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 4px;
-      background: #f9fafb;
-      color: #111111;
       border: 1px solid var(--filete-oscuro);
       border-radius: 2px;
       background: var(--papel-tarjeta);
@@ -148,16 +135,12 @@
       outline: none;
     }
     .barra-buscador-editorial input:focus {
-      border-color: var(--rojo-cnn);
-      background: #ffffff;
       border-color: var(--rojo-prensa);
       background: #fffdf8;
     }
 
     /* Cintillo rojo URGENTE */
     .cintillo-urgente {
-      background-color: var(--rojo-cnn);
-      color: #ffffff;
       background-color: var(--rojo-prensa);
       color: #fffdf8;
       max-width: 1220px;
@@ -175,14 +158,11 @@
       text-transform: uppercase;
       margin-right: 10px;
       font-weight: 800;
-      letter-spacing: 0.4px;
       letter-spacing: 0.5px;
     }
     .cintillo-urgente a {
-      color: #ffffff;
       color: #fffdf8;
       text-decoration: none;
-      font-weight: 500;
       font-weight: 600;
     }
     .cintillo-urgente a:hover { text-decoration: underline; }
@@ -190,20 +170,15 @@
     /* Contenedor Principal */
     .contenedor-portada {
       max-width: 1220px;
-      margin: 22px auto 50px;
       margin: 20px auto 50px;
       padding: 0 16px;
     }
 
-    /* 1. Contenedor del Carrusel Superior de Destacadas */
     /* 1. Carrusel Superior con Doble Línea de Primera Plana */
     .tira-destacadas {
       display: block;
       position: relative;
       overflow: hidden;
-      padding-bottom: 24px;
-      margin-bottom: 28px;
-      border-bottom: 1px solid var(--borde-claro);
       padding-top: 14px;
       padding-bottom: 22px;
       margin-bottom: 26px;
@@ -222,7 +197,6 @@
       position: relative;
       width: 100%;
       height: 152px;
-      background: #111;
       background: #1a1917;
       overflow: hidden;
       margin-bottom: 10px;
@@ -241,8 +215,6 @@
       position: absolute;
       bottom: 8px;
       left: 8px;
-      background: rgba(0, 0, 0, 0.85);
-      color: #ffffff;
       background: rgba(20, 20, 19, 0.88);
       color: #f8f5ed;
       font-size: 10.5px;
@@ -253,22 +225,16 @@
     }
     .card-top-destacada h4 {
       margin: 0 0 6px;
-      font-size: 15px;
-      line-height: 1.32;
       font-family: Georgia, "Times New Roman", serif;
       font-size: 15.5px;
       line-height: 1.3;
       font-weight: 700;
-      color: #111111;
       color: var(--tinta-negra);
     }
-    .card-top-destacada:hover h4 { color: var(--rojo-cnn); }
     .card-top-destacada:hover h4 { color: var(--rojo-prensa); }
     .card-top-destacada p {
       margin: 0;
       font-size: 13px;
-      line-height: 1.4;
-      color: var(--texto-gris);
       line-height: 1.42;
       color: var(--tinta-gris);
       display: -webkit-box;
@@ -277,15 +243,10 @@
       overflow: hidden;
     }
 
-    /* 2. Bloque Hero Asimétrico (3 columnas estilo CNN: Texto izq + Foto gigante centro + En Desarrollo der) */
     /* 2. Bloque Hero Asimétrico Estilo Primera Plana */
     .bloque-hero-cnn {
       display: grid;
       grid-template-columns: 1fr 1.65fr 1.05fr;
-      gap: 28px;
-      padding-bottom: 32px;
-      margin-bottom: 32px;
-      border-bottom: 1px solid var(--borde-claro);
       gap: 22px;
       padding-bottom: 28px;
       margin-bottom: 30px;
@@ -299,34 +260,26 @@
     }
     .hero-etiqueta-roja {
       display: inline-block;
-      color: var(--rojo-cnn);
       color: var(--rojo-prensa);
       font-size: 12px;
       font-weight: 800;
       text-transform: uppercase;
       margin-bottom: 8px;
-      letter-spacing: 0.4px;
       letter-spacing: 0.5px;
     }
     .hero-texto-izq h1 {
-      font-size: 30px;
-      line-height: 1.18;
       font-family: Georgia, "Times New Roman", serif;
       font-size: 31px;
       line-height: 1.16;
       font-weight: 800;
-      color: #000000;
       color: var(--tinta-negra);
       margin: 0 0 12px;
       letter-spacing: -0.4px;
     }
-    .hero-texto-izq:hover h1 { color: var(--rojo-cnn); }
     .hero-texto-izq:hover h1 { color: var(--rojo-prensa); }
     .hero-texto-izq p {
       font-family: Georgia, "Times New Roman", serif;
       font-size: 14.5px;
-      line-height: 1.55;
-      color: #333333;
       line-height: 1.56;
       color: #292825;
       margin: 0 0 14px;
@@ -335,21 +288,17 @@
       list-style: none;
       padding: 12px 0 0;
       margin: 0;
-      border-top: 1px solid var(--borde-claro);
       border-top: 1px solid var(--filete-oscuro);
     }
     .hero-bullets li {
       font-family: Georgia, "Times New Roman", serif;
       font-size: 13.5px;
-      font-weight: 600;
       font-weight: 700;
       line-height: 1.38;
       padding: 8px 0;
-      border-bottom: 1px solid var(--borde-claro);
       border-bottom: 1px solid var(--filete-suave);
       cursor: pointer;
     }
-    .hero-bullets li:hover { color: var(--rojo-cnn); }
     .hero-bullets li:last-child { border-bottom: none; }
     .hero-bullets li:hover { color: var(--rojo-prensa); }
 
@@ -362,17 +311,12 @@
     }
     .hero-foto-centro img {
       width: 100%;
-      height: 390px;
       height: 386px;
       object-fit: cover;
       display: block;
     }
     .hero-badge-sobre-foto {
       position: absolute;
-      bottom: 14px;
-      left: 14px;
-      background: var(--rojo-cnn);
-      color: #ffffff;
       bottom: 16px;
       left: 16px;
       background: var(--rojo-prensa);
@@ -384,11 +328,8 @@
       letter-spacing: 0.5px;
     }
 
-    /* Columna derecha del Hero: "EN DESARROLLO" */
-    /* Columna derecha del Hero: Recuadro redondeado clásico como El Fronterizo */
+    /* Columna derecha del Hero: Recuadro redondeado clásico */
     .columna-desarrollo {
-      border-left: 1px solid var(--borde-claro);
-      padding-left: 22px;
       border: 1.5px solid var(--tinta-negra);
       border-radius: 12px;
       padding: 18px;
@@ -405,16 +346,10 @@
       font-size: 15px;
     }
     .titulo-seccion-cnn {
-      font-size: 13.5px;
       font-family: Georgia, "Times New Roman", serif;
       font-size: 14px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      border-left: 4px solid #000000;
-      padding-left: 10px;
-      margin: 0 0 16px;
-      color: #000000;
       letter-spacing: 0.6px;
       border-top: 2px solid var(--tinta-negra);
       border-bottom: 1px solid var(--tinta-negra);
@@ -428,17 +363,14 @@
       gap: 12px;
       padding-bottom: 14px;
       margin-bottom: 14px;
-      border-bottom: 1px solid var(--borde-claro);
       border-bottom: 1px solid var(--filete-suave);
       cursor: pointer;
       align-items: flex-start;
     }
-    .item-desarrollo:last-child { border-bottom: none; margin-bottom: 0; }
     .item-desarrollo:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
     .item-desarrollo .hora-tag {
       font-size: 11.5px;
       font-weight: 700;
-      color: var(--rojo-cnn);
       color: var(--rojo-prensa);
       min-width: 54px;
       padding-top: 2px;
@@ -454,29 +386,22 @@
       margin: 0;
       font-family: Georgia, "Times New Roman", serif;
       font-size: 14px;
-      line-height: 1.35;
-      font-weight: 600;
-      color: #111111;
       line-height: 1.34;
       font-weight: 700;
       color: var(--tinta-negra);
     }
-    .item-desarrollo:hover h4 { color: var(--rojo-cnn); }
     .item-desarrollo:hover h4 { color: var(--rojo-prensa); }
 
-    /* 3. Cuerpo Inferior: Cuadrícula de noticias (3 columnas) + Sidebar Anuncios/No te pierdas esto */
     /* 3. Cuerpo Inferior: Columnas de Periódico Impreso + Sidebar */
     .bloque-inferior-grid {
       display: grid;
       grid-template-columns: 2.3fr 1fr;
-      gap: 36px;
       gap: 28px;
       align-items: start;
     }
     .grid-noticias-cards {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 24px 20px;
       gap: 22px 0;
     }
     .card-noticia-cnn {
@@ -498,7 +423,6 @@
       position: relative;
       width: 100%;
       height: 155px;
-      background: #111;
       background: #1a1917;
       overflow: hidden;
       margin-bottom: 10px;
@@ -515,8 +439,6 @@
       position: absolute;
       bottom: 8px;
       left: 8px;
-      background: var(--rojo-cnn);
-      color: #ffffff;
       background: var(--rojo-prensa);
       color: #fffdf8;
       font-size: 10px;
@@ -526,29 +448,22 @@
     }
     .card-noticia-cnn h3 {
       margin: 0 0 6px;
-      font-size: 15.5px;
-      line-height: 1.34;
       font-family: Georgia, "Times New Roman", serif;
       font-size: 16px;
       line-height: 1.32;
       font-weight: 700;
-      color: #111111;
       color: var(--tinta-negra);
     }
-    .card-noticia-cnn:hover h3 { color: var(--rojo-cnn); }
     .card-noticia-cnn:hover h3 { color: var(--rojo-prensa); }
     .card-noticia-cnn p {
       margin: 0;
       font-size: 13px;
-      line-height: 1.45;
-      color: var(--texto-gris);
       line-height: 1.46;
       color: var(--tinta-gris);
     }
 
     /* Sidebar derecho */
     .sidebar-portada {
-      border-left: 1px solid var(--borde-claro);
       border-left: 1px solid var(--filete-suave);
       padding-left: 24px;
     }
@@ -556,16 +471,11 @@
       margin-bottom: 24px;
       text-align: center;
     }
-    .caja-banner-vertical:empty,
-    .caja-banner-movil:empty {
-      display: none !important;
-    }
     .item-sidebar-portada {
       display: flex;
       gap: 12px;
       margin-bottom: 14px;
       padding-bottom: 14px;
-      border-bottom: 1px solid var(--borde-claro);
       border-bottom: 1px solid var(--filete-suave);
       cursor: pointer;
     }
@@ -582,16 +492,12 @@
       font-family: Georgia, "Times New Roman", serif;
       font-size: 13.5px;
       line-height: 1.35;
-      font-weight: 600;
-      color: #111111;
       font-weight: 700;
       color: var(--tinta-negra);
     }
-    .item-sidebar-portada:hover h4 { color: var(--rojo-cnn); }
     .item-sidebar-portada:hover h4 { color: var(--rojo-prensa); }
     .item-sidebar-portada span {
       font-weight: 800;
-      color: #000000;
       color: var(--rojo-prensa);
     }
 
@@ -601,15 +507,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 24px;
       margin-top: 16px;
       padding-top: 18px;
-      border-top: 1px solid var(--borde-claro);
       border-top: 2px solid var(--tinta-negra);
     }
     .btn-pag {
-      background: #111111;
-      color: #ffffff;
       background: var(--tinta-negra);
       color: #f8f5ed;
       border: none;
@@ -619,16 +521,14 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-pag:hover { background: var(--rojo-cnn); }
     .btn-pag:hover { background: var(--rojo-prensa); }
     .btn-pag:disabled { opacity: 0.4; pointer-events: none; }
 
     @media (max-width: 1024px) {
       .bloque-hero-cnn { grid-template-columns: 1fr; }
-      .columna-desarrollo { border-left: none; padding-left: 0; border-top: 2px solid #000; padding-top: 18px; }
+      .columna-desarrollo { border-left: none; padding-left: 18px; padding-top: 18px; }
       .hero-texto-izq { border-right: none; padding-right: 0; border-bottom: 1px solid var(--filete-suave); padding-bottom: 18px; }
       .bloque-inferior-grid { grid-template-columns: 1fr; }
-      .sidebar-portada { border-left: none; padding-left: 0; }
       .sidebar-portada { border-left: none; padding-left: 0; border-top: 2px solid var(--tinta-negra); padding-top: 20px; }
     }
     @media (max-width: 640px) {
@@ -641,7 +541,7 @@
 </head>
 <body>
 
-  <!-- ENCABEZADO OFICIAL (CONSERVADO) -->
+  <!-- ENCABEZADO OFICIAL -->
   <header class="header-oficial">
     <div class="banner-imagen-full">
       <div class="banner-img-container">
@@ -651,10 +551,6 @@
       </div>
     </div>
 
-    <!-- BARRA DE WIDGETS -->
-    <div class="barra-widgets-oficial" style="background: #0f172a; color: #f8fafc; padding: 8px 15px; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid #cc0000;">
-      <div id="widget-director" style="font-weight: 500; color: #38bdf8;">👤 Director General: Juan Manuel Carmona Escárcega</div>
-      <div id="widget-fecha" style="font-weight: 500;">📅 Cargar fecha...</div>
     <!-- BARRA DE WIDGETS ESTILO CINTILLO DE PERIÓDICO -->
     <div class="barra-widgets-oficial" style="padding: 8px 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
       <div id="widget-director">👤 Director General: Juan Manuel Carmona Escárcega</div>
@@ -662,25 +558,15 @@
       <div id="widget-clima-container" style="display: flex; align-items: center; gap: 8px;">
         <span style="font-size: 1.2rem;">🌤️</span>
         <div style="display: flex; flex-direction: column; line-height: 1.2;">
-          <span id="clima-principal" style="font-size: 0.85rem; font-weight: 600;">Juárez: Cargando...</span>
-          <span id="clima-detalles" style="font-size: 0.75rem; color: #94a3b8;">Sensación y humedad...</span>
           <span id="clima-principal" style="font-size: 0.85rem; font-weight: 700;">Juárez: Cargando...</span>
           <span id="clima-detalles" style="font-size: 0.75rem;">Sensación y humedad...</span>
         </div>
       </div>
-      <div id="widget-dolar" style="font-weight: 500;">💵 Dólar: Cargando...</div>
-      <div id="widget-puentes" style="font-weight: 500; position: relative; display: inline-block;">
-        <button id="btn-menu-puentes" style="background: transparent; border: none; color: #f8fafc; font-size: 0.85rem; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 5px;">
       <div id="widget-dolar">💵 Dólar: Cargando...</div>
       <div id="widget-puentes" style="position: relative; display: inline-block;">
         <button id="btn-menu-puentes" style="background: transparent; border: none; font-family: inherit; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 5px;">
           🚗 Puentes en Vivo ▾
         </button>
-        <div id="dropdown-puentes" style="display: none; position: absolute; top: 100%; right: 0; background: #0f172a; border: 1px solid #334155; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 1000; min-width: 260px; padding: 6px 0; margin-top: 5px;">
-          <a href="https://www.youtube.com/@fpfch/streams" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #1e293b;">• Canal General FPFCH</a>
-          <a href="https://www.youtube.com/watch?v=mp3RS0y77tY" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #1e293b;">• Puente Libre (Córdova)</a>
-          <a href="https://www.youtube.com/@fpfch/streams" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #1e293b;">• Puente Paso del Norte (Santa Fe)</a>
-          <a href="https://www.youtube.com/watch?v=GC5RY3zipa4" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem;">• Puente Zaragoza</a>
         <div id="dropdown-puentes" style="display: none; position: absolute; top: 100%; right: 0; background: #141413; border: 1px solid #3d3b37; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.4); z-index: 1000; min-width: 260px; padding: 6px 0; margin-top: 5px;">
           <a href="https://www.youtube.com/@fpfch/streams" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #f8f5ed; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #2b2926;">• Canal General FPFCH</a>
           <a href="https://www.youtube.com/watch?v=mp3RS0y77tY" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #f8f5ed; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #2b2926;">• Puente Libre (Córdova)</a>
@@ -718,7 +604,6 @@
 
   <!-- BUSCADOR RÁPIDO -->
   <div class="barra-buscador-editorial">
-    <input type="text" id="input-buscador-publico" placeholder="🔍 Buscar noticias en PasóEnJuárez...">
     <input type="text" id="input-buscador-publico" placeholder="🔍 Buscar en la edición de hoy...">
   </div>
 
@@ -727,7 +612,6 @@
 
     <!-- 1. CARRUSEL SUPERIOR DE NOTICIAS DESTACADAS -->
     <section id="contenedor-destacadas-grid" class="tira-destacadas" aria-label="Noticias destacadas en movimiento">
-      <p style="color: #6b7280; font-size: 0.9rem;">Cargando noticias destacadas...</p>
       <p style="color: #3d3b37; font-size: 0.9rem;">Cargando noticias destacadas...</p>
     </section>
 
@@ -749,7 +633,6 @@
       <main>
         <h2 class="titulo-seccion-cnn">MÁS NOTICIAS EN CIUDAD JUÁREZ</h2>
         <div class="grid-noticias-cards contenedor-noticias">
-          <p style="color: #6b7280;">Cargando noticias...</p>
           <p style="color: #3d3b37;">Cargando noticias...</p>
         </div>
       </main>
@@ -770,16 +653,10 @@
 
   </div>
 
-  <footer style="background: #f9fafb; border-top: 1px solid #e5e7eb; text-align: center; padding: 28px 20px; color: #555555;">
-    <p style="margin: 0; font-weight: 600; color: #111111;">&copy; 2026 PasóEnJuárez. Periódico digital independiente.</p>
-    <p style="font-size: 0.85rem; margin: 6px 0;">Director General: <strong style="color: #111111;">Juan Manuel Carmona Escárcega</strong></p>
   <footer style="background: #eae3d5; border-top: 3px double #141413; text-align: center; padding: 28px 20px; color: #3d3b37; font-family: Georgia, 'Times New Roman', serif;">
     <p style="margin: 0; font-weight: 700; color: #141413;">&copy; 2026 PasóEnJuárez. Periódico digital independiente.</p>
     <p style="font-size: 0.85rem; margin: 6px 0;">Director General: <strong style="color: #141413;">Juan Manuel Carmona Escárcega</strong></p>
     <p style="font-size: 0.85rem; margin: 10px 0 0;">
-      <a href="/politica-de-privacidad.html" style="color: #cc0000; text-decoration: none; font-weight: 600;">Política de Privacidad</a> | 
-      <a href="/contacto.html" style="color: #cc0000; text-decoration: none; font-weight: 600;">Contacto y Reporte Ciudadano</a> | 
-      <a href="https://www.facebook.com/profile.php?id=100089735558339" target="_blank" rel="noopener" style="color: #cc0000; text-decoration: none; font-weight: 600;">Facebook Oficial</a>
       <a href="/politica-de-privacidad.html" style="color: #b81414; text-decoration: none; font-weight: 700;">Política de Privacidad</a> | 
       <a href="/contacto.html" style="color: #b81414; text-decoration: none; font-weight: 700;">Contacto y Reporte Ciudadano</a> | 
       <a href="https://www.facebook.com/profile.php?id=100089735558339" target="_blank" rel="noopener" style="color: #b81414; text-decoration: none; font-weight: 700;">Facebook Oficial</a>
@@ -788,7 +665,6 @@
 
   <!-- SCRIPTS -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=3"></script>
   <script src="script.js?v=5"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
