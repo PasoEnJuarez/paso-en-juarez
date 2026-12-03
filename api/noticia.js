@@ -33,6 +33,15 @@ function obtenerFotoOg(nota) {
   return 'https://pasoenjuarez.com/images/header-bg.jpg';
 }
 
+function reemplazarMeta(html, selectorAttr, attrName, contenido) {
+  const regex = new RegExp(`<meta\\s+[^>]*${selectorAttr}=["']${attrName}["'][^>]*>`, 'i');
+  const nuevaEtiqueta = `<meta ${selectorAttr}="${attrName}" content="${contenido}">`;
+  if (regex.test(html)) {
+    return html.replace(regex, nuevaEtiqueta);
+  }
+  return html.replace('</head>', `  ${nuevaEtiqueta}\n</head>`);
+}
+
 export default async function handler(req, res) {
   try {
     const rawId = String(req.query.id || '');
@@ -59,31 +68,35 @@ export default async function handler(req, res) {
 
       if (nota) {
         const titulo = escaparHtml(nota.titulo || 'PasóEnJuárez');
+        const tituloCompleto = `${titulo} | PasóEnJuárez`;
         const descripcion = escaparHtml((nota.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 160));
         const imagenOg = escaparHtml(obtenerFotoOg(nota));
-        const urlCanonical = `https://pasoenjuarez.com/api/noticia?id=${encodeURIComponent(rawId)}`;
+        const urlCanonical = escaparHtml(`https://pasoenjuarez.com/api/noticia?id=${encodeURIComponent(rawId)}`);
 
-        html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${titulo} | PasóEnJuárez</title>`);
+        html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${tituloCompleto}</title>`);
+        html = reemplazarMeta(html, 'name', 'description', descripcion);
+        html = reemplazarMeta(html, 'property', 'og:title', tituloCompleto);
+        html = reemplazarMeta(html, 'property', 'og:description', descripcion);
+        html = reemplazarMeta(html, 'property', 'og:image', imagenOg);
+        html = reemplazarMeta(html, 'property', 'og:url', urlCanonical);
+        html = reemplazarMeta(html, 'property', 'og:type', 'article');
+        html = reemplazarMeta(html, 'name', 'twitter:card', 'summary_large_image');
+        html = reemplazarMeta(html, 'name', 'twitter:title', tituloCompleto);
+        html = reemplazarMeta(html, 'name', 'twitter:description', descripcion);
+        html = reemplazarMeta(html, 'name', 'twitter:image', imagenOg);
 
-        const metaOg = `
-  <meta name="description" content="${descripcion}">
-  <meta property="og:title" content="${titulo}">
-  <meta property="og:description" content="${descripcion}">
-  <meta property="og:image" content="${imagenOg}">
-  <meta property="og:url" content="${urlCanonical}">
-  <meta property="og:type" content="article">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${titulo}">
-  <meta name="twitter:description" content="${descripcion}">
-  <meta name="twitter:image" content="${imagenOg}">
-  <link rel="canonical" href="${urlCanonical}">`;
-
-        html = html.replace('</head>', `${metaOg}\n</head>`);
+        const linkCanonicalRegex = /<link\s+[^>]*rel=["']canonical["'][^>]*>/i;
+        const nuevaCanonical = `<link rel="canonical" id="canonical-url" href="${urlCanonical}">`;
+        if (linkCanonicalRegex.test(html)) {
+          html = html.replace(linkCanonicalRegex, nuevaCanonical);
+        } else {
+          html = html.replace('</head>', `  ${nuevaCanonical}\n</head>`);
+        }
       }
     }
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=3600');
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=1800');
     return res.status(200).send(html);
   } catch (err) {
     console.error('Error en api/noticia.js:', err);
