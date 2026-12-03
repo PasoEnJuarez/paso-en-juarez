@@ -1,100 +1,92 @@
+import fs from 'fs';
+import path from 'path';
 import { createClient } from '@supabase/supabase-js';
 
 const SUPABASE_URL = 'https://akwnmorymjhthdkcebri.supabase.co';
 const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFrd25tb3J5bWpodGhka2NlYnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwMTYwMTQsImV4cCI6MjEwMjU5MjAxNH0.bIwjqCL1ckId5hnGFPfropYBMrv92V7ecAYkGfe1QL8';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+function escaparHtml(texto) {
+  return String(texto || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function obtenerFotoOg(nota) {
+  const raw = nota.imagen_url || nota.galeria || nota.imagen || nota.imagenes;
+  if (raw) {
+    const lista = Array.isArray(raw) ? raw : String(raw).split(',');
+    const primera = lista.map(s => String(s).trim()).find(Boolean);
+    if (primera) {
+      return primera.startsWith('http') ? primera : `https://pasoenjuarez.com/${primera.replace(/^\/+/, '')}`;
+    }
+  }
+  if (nota.video_url) {
+    const match = String(nota.video_url).match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/);
+    if (match && match[2].length === 11) {
+      return `https://img.youtube.com/vi/${match[2]}/hqdefault.jpg`;
+    }
+  }
+  return 'https://pasoenjuarez.com/images/header-bg.jpg';
+}
+
 export default async function handler(req, res) {
-  const tipo = String(req.query.tipo || 'portada').toLowerCase();
-
   try {
-    // 1. Consulta individual de una nota (para noticia.html)
-    if (tipo === 'nota') {
-      const id = String(req.query.id || '').match(/^(\d+)/)?.[1];
-      if (!id) return res.status(400).json({ error: 'ID inválido' });
+    const rawId = String(req.query.id || '');
+    const idLimpio = rawId.match(/^(\d+)/)?.[1];
 
+    const rutaHtml = path.join(process.cwd(), 'noticia.html');
+    let html = fs.readFileSync(rutaHtml, 'utf8');
+
+    if (idLimpio) {
       let { data: nota } = await supabase
         .from('Noticias')
         .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
-        .eq('id', id)
+        .eq('id', idLimpio)
         .single();
 
       if (!nota) {
         const resAlt = await supabase
           .from('noticias')
           .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
-          .eq('id', id)
+          .eq('id', idLimpio)
           .single();
         nota = resAlt.data;
       }
 
-      if (!nota) return res.status(404).json({ error: 'Noticia no encontrada' });
+      if (nota) {
+        const titulo = escaparHtml(nota.titulo || 'PasóEnJuárez');
+        const descripcion = escaparHtml((nota.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 160));
+        const imagenOg = escaparHtml(obtenerFotoOg(nota));
+        const urlCanonical = `https://pasoenjuarez.com/api/noticia?id=${encodeURIComponent(rawId)}`;
 
-      res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=3600');
-      return res.status(200).json({ nota });
-    }
+        html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${titulo} | PasóEnJuárez</title>`);
 
-    // 2. Consulta de anuncios activos
-    if (tipo === 'anuncios') {
-      const { data, error } = await supabase
-        .from('Anuncios')
-        .select('posicion, imagen_desktop, imagen_movil, imagen, link, nombre');
+        const metaOg = `
+  <meta name="description" content="${descripcion}">
+  <meta property="og:title" content="${titulo}">
+  <meta property="og:description" content="${descripcion}">
+  <meta property="og:image" content="${imagenOg}">
+  <meta property="og:url" content="${urlCanonical}">
+  <meta property="og:type" content="article">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${titulo}">
+  <meta name="twitter:description" content="${descripcion}">
+  <meta name="twitter:image" content="${imagenOg}">
+  <link rel="canonical" href="${urlCanonical}">`;
 
-      if (error) throw error;
-      res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=3600');
-      return res.status(200).json({ anuncios: data || [] });
-    }
-
-    // 3. Consulta de destacadas por categoría (solo 20 filas recientes, sin payload pesado)
-    if (tipo === 'destacadas') {
-      const { data, error } = await supabase
-        .from('Noticias')
-        .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
-        .order('created_at', { ascending: false })
-        .limit(20);
-
-      if (error) throw error;
-
-      const ultimasPorCategoria = [];
-      const vistas = new Set();
-      for (const nota of data || []) {
-        if (!nota.categoria) continue;
-        const catNorm = nota.categoria.toLowerCase().trim();
-        if (!vistas.has(catNorm)) {
-          vistas.add(catNorm);
-          ultimasPorCategoria.push(nota);
-        }
-        if (ultimasPorCategoria.length === 8) break;
+        html = html.replace('</head>', `${metaOg}\n</head>`);
       }
-
-      res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=1800');
-      return res.status(200).json({ destacadas: ultimasPorCategoria });
     }
 
-    // 4. Consulta de portada / categorías paginadas
-    const categoria = String(req.query.cat || 'todas').toLowerCase().trim();
-    const pagina = Math.max(0, parseInt(req.query.page || '0', 10) || 0);
-    const porPagina = 16;
-    const inicio = pagina * porPagina;
-    const fin = inicio + porPagina - 1;
-
-    let query = supabase
-      .from('Noticias')
-      .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
-      .order('created_at', { ascending: false })
-      .range(inicio, fin);
-
-    if (categoria !== 'todas') {
-      query = query.ilike('categoria', `%${categoria}%`);
-    }
-
-    const { data, error } = await query;
-    if (error) throw error;
-
-    res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=1800');
-    return res.status(200).json({ noticias: data || [] });
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=3600');
+    return res.status(200).send(html);
   } catch (err) {
-    console.error('Error en /api/feed:', err);
-    return res.status(500).json({ error: 'Error al consultar el feed' });
+    console.error('Error en api/noticia.js:', err);
+    return res.status(500).send('Error al cargar la noticia');
   }
 }
