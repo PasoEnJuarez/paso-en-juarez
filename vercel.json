@@ -4,6 +4,10 @@
     {
       "source": "/sitemap.xml",
       "destination": "/sitemap.xml"
+    },
+    {
+      "source": "/media/:path*",
+      "destination": "/api/img?path=:path*"
     }
   ],
   "functions": {
