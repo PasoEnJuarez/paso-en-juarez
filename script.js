@@ -87,7 +87,7 @@ async function inicializarPublicidad() {
       const { data, error } = await supabaseClient
         .from('Anuncios')
         .select('posicion, imagen_desktop, imagen_movil, link, nombre');
-        
+
       if (!error && data) {
         anuncios = data;
         localStorage.setItem('cache_anuncios_v2', JSON.stringify(anuncios));
@@ -102,7 +102,7 @@ async function inicializarPublicidad() {
       const index = Number(contenedor.getAttribute('data-posicion-anuncio'));
       const anuncio = anuncios.find(a => Number(a.posicion) === index);
       let foto = anuncio ? anuncio.imagen_desktop : null;
-      
+
       if (anuncio && foto) {
         contenedor.style.display = 'block';
         contenedor.innerHTML = `
@@ -161,12 +161,12 @@ async function inicializarWidgetsGlobales() {
 
   const elClimaPrincipal = document.getElementById('clima-principal');
   const elClimaDetalles = document.getElementById('clima-detalles');
-  
+
   if (elClimaPrincipal && elClimaDetalles) {
     try {
       const resClima = await fetch('https://api.open-meteo.com/v1/forecast?latitude=31.6904&longitude=-106.4245&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code');
       const dataClima = await resClima.json();
-      
+
       if (dataClima && dataClima.current) {
         const temp = Math.round(dataClima.current.temperature_2m);
         const sensacion = Math.round(dataClima.current.apparent_temperature);
@@ -207,11 +207,14 @@ async function cargarNoticiasDestacadasPorCategoria() {
   if (!contenedor || !supabaseClient) return;
 
   const ahora = Date.now();
+  const cacheDestacadas = localStorage.getItem('cache_destacadas_v2');
+  const cacheTime = localStorage.getItem('cache_destacadas_time');
   const cacheDestacadas = localStorage.getItem('cache_destacadas_v3');
   const cacheTime = localStorage.getItem('cache_destacadas_time_v3');
 
   if (cacheDestacadas && cacheTime && (ahora - Number(cacheTime) < CACHE_TTL_MS)) {
     const parsed = JSON.parse(cacheDestacadas);
+    idsDestacadasTop4 = new Set(parsed.slice(0, 4).map(n => String(n.id)));
     idsDestacadasTop4 = new Set(parsed.slice(0, 8).map(n => String(n.id)));
     renderizarDestacadas(parsed, contenedor);
     if (listaNoticiasCargadas.length > 0) {
@@ -226,6 +229,7 @@ async function cargarNoticiasDestacadasPorCategoria() {
       .from('Noticias')
       .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
       .order('created_at', { ascending: false })
+      .limit(40);
       .limit(50);
 
     if (error) throw error;
@@ -241,12 +245,15 @@ async function cargarNoticiasDestacadasPorCategoria() {
           categoriasVistas.add(catNorm);
           ultimasPorCategoria.push(nota);
         }
+        if (ultimasPorCategoria.length === 4) break;
         if (ultimasPorCategoria.length === 8) break;
       }
     }
 
     if (ultimasPorCategoria.length > 0) {
       idsDestacadasTop4 = new Set(ultimasPorCategoria.map(n => String(n.id)));
+      localStorage.setItem('cache_destacadas_v2', JSON.stringify(ultimasPorCategoria));
+      localStorage.setItem('cache_destacadas_time', ahora.toString());
       localStorage.setItem('cache_destacadas_v3', JSON.stringify(ultimasPorCategoria));
       localStorage.setItem('cache_destacadas_time_v3', ahora.toString());
       renderizarDestacadas(ultimasPorCategoria, contenedor);
@@ -261,6 +268,21 @@ async function cargarNoticiasDestacadasPorCategoria() {
 }
 
 function renderizarDestacadas(listaDestacadas, contenedor) {
+  const top4 = listaDestacadas.slice(0, 4);
+  contenedor.innerHTML = top4.map(nota => {
+    const fotoUrl = obtenerImagenPrincipal(nota);
+    const resumen = (nota.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 95) + '...';
+    return `
+      <article class="card-top-destacada" onclick="abrirModalNoticia('${nota.id}', '${(nota.titulo || '').replace(/'/g, "\\'")}')">
+        <div class="card-top-img">
+          <img src="${fotoUrl}" alt="${nota.titulo || 'Destacada'}" loading="lazy">
+          <span class="badge-cat-img">${nota.categoria || 'Juárez'}</span>
+        </div>
+        <h4>${nota.titulo || ''}</h4>
+        <p>${resumen}</p>
+      </article>
+    `;
+  }).join('');
   if (!contenedor || !listaDestacadas || listaDestacadas.length === 0) return;
 
   const itemsCarrusel = listaDestacadas.slice(0, 8);
@@ -377,6 +399,7 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
     return;
   }
 
+  // Excluir en portada principal las 4 notas que ya aparecen en la fila superior
   // Excluir en portada principal las notas que ya aparecen en el carrusel superior
   const disponibles = noticias.filter(n => !idsDestacadasTop4.has(String(n.id)));
   const pool = disponibles.length >= 4 ? disponibles : noticias;
@@ -446,6 +469,7 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
     }).join('');
   }
 
+  // 5. Cuadrícula inferior "MÁS NOTICIAS EN CIUDAD JUÁREZ" (Notas restantes sin repetir la principal ni EN DESARROLLO)
   // 5. Cuadrícula inferior "MÁS NOTICIAS EN CIUDAD JUÁREZ"
   const restoNoticias = pool.slice(7);
   renderizarTarjetasGrid(restoNoticias, contenedorGrid, false);
@@ -537,6 +561,7 @@ async function cargarNoticiasEnVivo(categoria = 'todas', direccion = 0) {
 
     listaNoticiasCargadas = noticias || [];
 
+    // Guardar en localStorage para que noticia.html lo lea sin gastar consultas en Supabase
     if (listaNoticiasCargadas.length > 0 && categoria === 'todas' && paginaActual === 0) {
       try {
         localStorage.setItem('cache_noticias_portada_v1', JSON.stringify(listaNoticiasCargadas));
@@ -606,13 +631,13 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       paginaActual = 0;
-      
+
       const nuevaUrl = cat === 'todas' ? window.location.pathname : `?cat=${encodeURIComponent(cat)}`;
       window.history.pushState({ path: nuevaUrl }, '', nuevaUrl);
 
       const inputBuscador = document.getElementById('input-buscador-publico');
       if (inputBuscador) inputBuscador.value = '';
-      
+
       cargarNoticiasEnVivo(cat, 0);
     });
   });
