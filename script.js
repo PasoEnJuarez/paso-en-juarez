@@ -86,9 +86,9 @@ function construirUrlNoticia(idNota, tituloOpcional = '') {
   const tituloFinal = (noticia && noticia.titulo) ? noticia.titulo : tituloOpcional;
   if (tituloFinal) {
     const slug = generarSlug(tituloFinal);
-    return `/noticia.html?id=${encodeURIComponent(idNota)}&slug=${encodeURIComponent(slug)}`;
+    return `/api/noticia?id=${encodeURIComponent(idNota)}/${encodeURIComponent(slug)}`;
   }
-  return `/noticia.html?id=${encodeURIComponent(idNota)}`;
+  return `/api/noticia?id=${encodeURIComponent(idNota)}`;
 }
 
 function abrirModalNoticia(idNota, tituloOpcional = '') {
