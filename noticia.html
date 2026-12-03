@@ -13,6 +13,7 @@
   <meta property="og:image" content="https://pasoenjuarez.com/images/header-bg.jpg" />
   <meta property="og:url" content="" />
   <link rel="canonical" id="canonical-url" href="https://pasoenjuarez.com/noticia.html" />
+  <link rel="preconnect" href="https://pasoenjuarez-cache.direccion-pasoenjuarez.workers.dev">
   <link rel="preconnect" href="https://akwnmorymjhthdkcebri.supabase.co">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="/styles.css?v=5">
@@ -517,10 +518,20 @@
   </footer>
 
   <script>
-    const SUPABASE_URL = 'https://akwnmorymjhthdkcebri.supabase.co';
+    const SUPABASE_URL = 'https://pasoenjuarez-cache.direccion-pasoenjuarez.workers.dev';
+    const SUPABASE_DIRECT_ORIGIN = 'https://akwnmorymjhthdkcebri.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFrd25tb3J5bWpodGhka2NlYnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwMTYwMTQsImV4cCI6MjEwMjU5MjAxNH0.bIwjqCL1ckId5hnGFPfropYBMrv92V7ecAYkGfe1QL8';
     const CACHE_TTL_MS = 15 * 60 * 1000;
     const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+    function proxificarUrlCloudflare(url) {
+      if (!url || typeof url !== 'string') return url;
+      const limpia = url.trim();
+      if (limpia.startsWith(SUPABASE_DIRECT_ORIGIN)) {
+        return limpia.replace(SUPABASE_DIRECT_ORIGIN, SUPABASE_URL);
+      }
+      return limpia;
+    }
 
     function escapaHTML(texto) {
       if (!texto) return '';
@@ -562,7 +573,9 @@
     function obtenerListaFotosNota(n) {
       const t = n.imagen_url || n.galeria || n.imagen || n.imagenes;
       if (!t) return [];
-      return (Array.isArray(t) ? t : String(t).split(',')).map(i => String(i).replace(/\\/g, '/').trim()).filter(Boolean);
+      return (Array.isArray(t) ? t : String(t).split(','))
+        .map(i => proxificarUrlCloudflare(String(i).replace(/\\/g, '/').trim()))
+        .filter(Boolean);
     }
 
     function obtenerFotoPrincipalNota(n) {
@@ -733,7 +746,8 @@
         espacios.forEach((contenedor) => {
           const index = Number(contenedor.getAttribute('data-posicion-anuncio'));
           const anuncio = anuncios.find(a => Number(a.posicion) === index);
-          const foto = anuncio ? (anuncio.imagen_desktop || anuncio.imagen) : null;
+          const fotoRaw = anuncio ? (anuncio.imagen_desktop || anuncio.imagen) : null;
+          const foto = fotoRaw ? proxificarUrlCloudflare(fotoRaw) : null;
           if (anuncio && foto) {
             contenedor.style.display = 'block';
             contenedor.innerHTML = `
@@ -764,6 +778,18 @@
 
     async function cargarComplementosNota(notaActual) {
       let pool = obtenerPoolNoticiasCache();
+      const ahora = Date.now();
+
+      if (pool.length === 0) {
+        const rawComp = localStorage.getItem('cache_complementos_v1');
+        const timeComp = localStorage.getItem('cache_complementos_time');
+        if (rawComp && timeComp && (ahora - Number(timeComp) < CACHE_TTL_MS)) {
+          try {
+            const parsedComp = JSON.parse(rawComp);
+            if (Array.isArray(parsedComp)) pool = parsedComp;
+          } catch (e) {}
+        }
+      }
 
       if (pool.length === 0 && supabaseClient) {
         try {
@@ -774,6 +800,10 @@
             .limit(12);
           if (Array.isArray(data) && data.length > 0) {
             pool = data;
+            try {
+              localStorage.setItem('cache_complementos_v1', JSON.stringify(pool));
+              localStorage.setItem('cache_complementos_time', ahora.toString());
+            } catch (e) {}
           }
         } catch (e) {
           console.error("Error cargando complementos:", e);
