@@ -25,6 +25,16 @@ function generarSlug(texto) {
     .replace(/-+/g, '-');
 }
 
+function escapaHTML(texto) {
+  if (!texto) return '';
+  return String(texto)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function registrarClicAnuncio(nombrePatrocinador, posicion, tipoDispositivo) {
   if (typeof gtag === 'function') {
     gtag('event', 'clic_publicidad', {
@@ -37,7 +47,7 @@ function registrarClicAnuncio(nombrePatrocinador, posicion, tipoDispositivo) {
 
 function obtenerListaFotos(nota) {
   if (!nota) return [];
-  const textoImagenes = nota.imagen_url || nota.galeria;
+  const textoImagenes = nota.imagen_url || nota.galeria || nota.imagen || nota.imagenes;
   if (!textoImagenes) return [];
   let listaFotos = Array.isArray(textoImagenes) ? textoImagenes : String(textoImagenes).split(',');
   return listaFotos.map(img => String(img).replace(/\\/g, '/').trim()).filter(img => img.length > 0);
@@ -59,15 +69,18 @@ function obtenerImagenPrincipal(nota) {
   return 'images/header-bg.jpg';
 }
 
-function abrirModalNoticia(idNota, tituloOpcional = '') {
+function construirUrlNoticia(idNota, tituloOpcional = '') {
   const noticia = listaNoticiasCargadas.find(n => String(n.id) === String(idNota));
   const tituloFinal = (noticia && noticia.titulo) ? noticia.titulo : tituloOpcional;
   if (tituloFinal) {
     const slug = generarSlug(tituloFinal);
-    window.location.href = `/api/noticia?id=${idNota}/${slug}`;
-  } else {
-    window.location.href = `/api/noticia?id=${idNota}`;
+    return `/noticia.html?id=${encodeURIComponent(idNota)}&slug=${encodeURIComponent(slug)}`;
   }
+  return `/noticia.html?id=${encodeURIComponent(idNota)}`;
+}
+
+function abrirModalNoticia(idNota, tituloOpcional = '') {
+  window.location.href = construirUrlNoticia(idNota, tituloOpcional);
 }
 
 async function inicializarPublicidad() {
@@ -104,8 +117,8 @@ async function inicializarPublicidad() {
       if (anuncio && foto) {
         contenedor.style.display = 'block';
         contenedor.innerHTML = `
-          <a href="${anuncio.link || '#'}" target="_blank" rel="noopener noreferrer" class="enlace-banner-publicitario" style="display:block;">
-            <img src="${foto}" alt="${anuncio.nombre || 'Anuncio'}" style="width:100%; height:auto; object-fit:cover; border-radius:4px;" loading="lazy">
+          <a href="${escapaHTML(anuncio.link || '#')}" target="_blank" rel="noopener noreferrer" class="enlace-banner-publicitario" style="display:block;">
+            <img src="${escapaHTML(foto)}" alt="${escapaHTML(anuncio.nombre || 'Anuncio')}" style="width:100%; height:auto; object-fit:cover; border-radius:4px;" loading="lazy">
           </a>
           <small style="display:block; font-size:10px; color:#888; text-transform:uppercase; margin-top:4px;">Publicidad</small>`;
 
@@ -130,8 +143,8 @@ async function inicializarPublicidad() {
         if (anuncio && fotoMovil) {
           contenedor.style.display = 'block';
           contenedor.innerHTML = `
-            <a href="${anuncio.link || '#'}" target="_blank" rel="noopener noreferrer" class="enlace-banner-publicitario" style="width:100%; height:100%; display:block;">
-              <img src="${fotoMovil}" alt="${anuncio.nombre || 'Anuncio Móvil'}" style="width:100%; height:100%; object-fit:contain;" loading="lazy">
+            <a href="${escapaHTML(anuncio.link || '#')}" target="_blank" rel="noopener noreferrer" class="enlace-banner-publicitario" style="width:100%; height:100%; display:block;">
+              <img src="${escapaHTML(fotoMovil)}" alt="${escapaHTML(anuncio.nombre || 'Anuncio Móvil')}" style="width:100%; height:100%; object-fit:contain;" loading="lazy">
             </a>`;
 
           const enlace = contenedor.querySelector('.enlace-banner-publicitario');
@@ -262,14 +275,14 @@ function renderizarDestacadas(listaDestacadas, contenedor) {
   const top4 = listaDestacadas.slice(0, 4);
   contenedor.innerHTML = top4.map(nota => {
     const fotoUrl = obtenerImagenPrincipal(nota);
-    const resumen = (nota.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 95) + '...';
+    const resumen = escapaHTML((nota.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 95) + '...');
     return `
-      <article class="card-top-destacada" onclick="abrirModalNoticia('${nota.id}', '${(nota.titulo || '').replace(/'/g, "\\'")}')">
+      <article class="card-top-destacada" onclick="abrirModalNoticia('${escapaHTML(nota.id)}')">
         <div class="card-top-img">
-          <img src="${fotoUrl}" alt="${nota.titulo || 'Destacada'}" loading="lazy">
-          <span class="badge-cat-img">${nota.categoria || 'Juárez'}</span>
+          <img src="${escapaHTML(fotoUrl)}" alt="${escapaHTML(nota.titulo || 'Destacada')}" loading="lazy">
+          <span class="badge-cat-img">${escapaHTML(nota.categoria || 'Juárez')}</span>
         </div>
-        <h4>${nota.titulo || ''}</h4>
+        <h4>${escapaHTML(nota.titulo || '')}</h4>
         <p>${resumen}</p>
       </article>
     `;
@@ -283,25 +296,22 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
   const listaDesarrollo = document.getElementById('lista-en-desarrollo');
   const listaNoTePierdas = document.getElementById('lista-no-te-pierdas');
 
-  // Cintillo rojo URGENTE siempre muestra la más reciente absoluta
   if (noticias.length > 0) {
     const cintillo = document.getElementById('cintillo-urgente');
     const linkUrgente = document.getElementById('link-urgente');
     if (cintillo && linkUrgente) {
       linkUrgente.textContent = noticias[0].titulo;
-      linkUrgente.href = `/api/noticia?id=${noticias[0].id}/${generarSlug(noticias[0].titulo)}`;
+      linkUrgente.href = construirUrlNoticia(noticias[0].id, noticias[0].titulo);
       cintillo.style.display = 'flex';
     }
   }
 
-  // Si es búsqueda, filtro de categoría o página > 0, ocultamos el Hero y mostramos solo la cuadrícula completa
   if (esBusqueda || paginaActual > 0 || categoriaActual.toLowerCase() !== 'todas') {
     if (heroBloque) heroBloque.style.display = 'none';
     renderizarTarjetasGrid(noticias, contenedorGrid, esBusqueda);
     return;
   }
 
-  // Excluir en portada principal las 4 notas que ya aparecen en la fila superior
   const disponibles = noticias.filter(n => !idsDestacadasTop4.has(String(n.id)));
   const pool = disponibles.length >= 4 ? disponibles : noticias;
 
@@ -313,32 +323,29 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
 
   if (heroBloque) heroBloque.style.display = 'grid';
 
-  // 1. Nota Principal Hero (índice 0 del pool sin repetir)
   const notaPrincipal = pool[0];
-  const resumenHero = (notaPrincipal.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 185) + '...';
+  const resumenHero = escapaHTML((notaPrincipal.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 185) + '...');
   const subNotas = pool.slice(1, 3);
   if (heroIzq) {
     heroIzq.innerHTML = `
-      <span class="hero-etiqueta-roja">ÚLTIMA HORA · ${notaPrincipal.categoria || 'CIUDAD JUÁREZ'}</span>
-      <h1 onclick="abrirModalNoticia('${notaPrincipal.id}')">${notaPrincipal.titulo}</h1>
-      <p onclick="abrirModalNoticia('${notaPrincipal.id}')">${resumenHero}</p>
+      <span class="hero-etiqueta-roja">ÚLTIMA HORA · ${escapaHTML(notaPrincipal.categoria || 'CIUDAD JUÁREZ')}</span>
+      <h1 onclick="abrirModalNoticia('${escapaHTML(notaPrincipal.id)}')">${escapaHTML(notaPrincipal.titulo)}</h1>
+      <p onclick="abrirModalNoticia('${escapaHTML(notaPrincipal.id)}')">${resumenHero}</p>
       <ul class="hero-bullets">
-        ${subNotas.map(sn => `<li onclick="abrirModalNoticia('${sn.id}')">${sn.titulo}</li>`).join('')}
+        ${subNotas.map(sn => `<li onclick="abrirModalNoticia('${escapaHTML(sn.id)}')">${escapaHTML(sn.titulo)}</li>`).join('')}
       </ul>
     `;
   }
 
-  // 2. Hero Columna Centro (Foto gigante)
   if (heroCentro) {
     const imgHero = obtenerImagenPrincipal(notaPrincipal);
     heroCentro.onclick = () => abrirModalNoticia(notaPrincipal.id);
     heroCentro.innerHTML = `
-      <img src="${imgHero}" alt="${notaPrincipal.titulo}">
+      <img src="${escapaHTML(imgHero)}" alt="${escapaHTML(notaPrincipal.titulo)}">
       <span class="hero-badge-sobre-foto">LO MÁS RECIENTE</span>
     `;
   }
 
-  // 3. Hero Columna Derecha ("EN DESARROLLO" - Notas 3 a 6 del pool)
   if (listaDesarrollo) {
     const enDesarrollo = pool.slice(3, 7);
     listaDesarrollo.innerHTML = enDesarrollo.map(nota => {
@@ -347,30 +354,28 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
         : 'Hoy';
       const thumb = obtenerImagenPrincipal(nota);
       return `
-        <div class="item-desarrollo" onclick="abrirModalNoticia('${nota.id}')">
-          <span class="hora-tag">${hora}</span>
-          <img src="${thumb}" alt="${nota.titulo}" loading="lazy">
-          <h4>${nota.titulo}</h4>
+        <div class="item-desarrollo" onclick="abrirModalNoticia('${escapaHTML(nota.id)}')">
+          <span class="hora-tag">${escapaHTML(hora)}</span>
+          <img src="${escapaHTML(thumb)}" alt="${escapaHTML(nota.titulo)}" loading="lazy">
+          <h4>${escapaHTML(nota.titulo)}</h4>
         </div>
       `;
     }).join('');
   }
 
-  // 4. Sidebar Derecho ("NO TE PIERDAS ESTO" - Notas 7 a 11 del pool)
   if (listaNoTePierdas) {
     const sidebarNotas = pool.slice(7, 12);
     listaNoTePierdas.innerHTML = sidebarNotas.map(nota => {
       const thumb = obtenerImagenPrincipal(nota);
       return `
-        <div class="item-sidebar-portada" onclick="abrirModalNoticia('${nota.id}')">
-          <img src="${thumb}" alt="${nota.titulo}" loading="lazy">
-          <h4><span>${nota.categoria || 'Juárez'}:</span> ${nota.titulo}</h4>
+        <div class="item-sidebar-portada" onclick="abrirModalNoticia('${escapaHTML(nota.id)}')">
+          <img src="${escapaHTML(thumb)}" alt="${escapaHTML(nota.titulo)}" loading="lazy">
+          <h4><span>${escapaHTML(nota.categoria || 'Juárez')}:</span> ${escapaHTML(nota.titulo)}</h4>
         </div>
       `;
     }).join('');
   }
 
-  // 5. Cuadrícula inferior "MÁS NOTICIAS EN CIUDAD JUÁREZ" (Notas restantes sin repetir la principal ni EN DESARROLLO)
   const restoNoticias = pool.slice(7);
   renderizarTarjetasGrid(restoNoticias, contenedorGrid, false);
 }
@@ -380,15 +385,15 @@ function renderizarTarjetasGrid(noticiasAMostrar, contenedor, esResultadoBusqued
 
   const htmlNoticias = noticiasAMostrar.map(nota => {
     const imgUrl = obtenerImagenPrincipal(nota);
-    const resumen = (nota.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 110) + '...';
+    const resumen = escapaHTML((nota.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 110) + '...');
 
     return `
-      <article class="card-noticia-cnn" onclick="abrirModalNoticia('${nota.id}')">
+      <article class="card-noticia-cnn" onclick="abrirModalNoticia('${escapaHTML(nota.id)}')">
         <div class="thumb-wrap">
-          <img src="${imgUrl}" alt="${nota.titulo || 'Noticia'}" loading="lazy">
-          <span class="badge-minuto">${nota.categoria || 'Juárez'}</span>
+          <img src="${escapaHTML(imgUrl)}" alt="${escapaHTML(nota.titulo || 'Noticia')}" loading="lazy">
+          <span class="badge-minuto">${escapaHTML(nota.categoria || 'Juárez')}</span>
         </div>
-        <h3>${nota.titulo || 'Sin título'}</h3>
+        <h3>${escapaHTML(nota.titulo || 'Sin título')}</h3>
         <p>${resumen}</p>
       </article>`;
   }).join('');
@@ -461,7 +466,6 @@ async function cargarNoticiasEnVivo(categoria = 'todas', direccion = 0) {
 
     listaNoticiasCargadas = noticias || [];
 
-    // Guardar en localStorage para que noticia.html lo lea sin gastar consultas en Supabase
     if (listaNoticiasCargadas.length > 0 && categoria === 'todas' && paginaActual === 0) {
       try {
         localStorage.setItem('cache_noticias_portada_v1', JSON.stringify(listaNoticiasCargadas));
@@ -482,7 +486,6 @@ async function cargarNoticiasEnVivo(categoria = 'todas', direccion = 0) {
     }
 
     renderizarPortadaCNN(listaNoticiasCargadas, contenedorNoticias, false);
-    inicializarPublicidad();
 
   } catch (err) {
     console.error("Error general:", err);
@@ -547,6 +550,7 @@ document.addEventListener('DOMContentLoaded', () => {
     inputBuscadorPublico.addEventListener('input', (e) => {
       const textoBusqueda = e.target.value.toLowerCase().trim();
       const contenedorNoticias = document.querySelector('.contenedor-noticias');
+      const heroBloque = document.getElementById('bloque-hero-principal');
       if (!contenedorNoticias) return;
 
       if (textoBusqueda === '') {
@@ -562,8 +566,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       if (noticiasFiltradas.length === 0) {
-        document.getElementById('bloque-hero-principal').style.display = 'none';
-        contenedorNoticias.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #555;">No se encontraron noticias con "${e.target.value}"</p>`;
+        if (heroBloque) heroBloque.style.display = 'none';
+        contenedorNoticias.innerHTML = `<p style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #555;">No se encontraron noticias con "${escapaHTML(e.target.value)}"</p>`;
         return;
       }
 
