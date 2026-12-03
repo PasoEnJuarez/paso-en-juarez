@@ -1,7 +1,265 @@
 <!DOCTYPE html>
-<html lang="es-MX">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PasóEnJuárez | Noticias de la Frontera</title>
+  
+  <!-- GOOGLE ANALYTICS 4 (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-C6CHQDDQ2V"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-C6CHQDDQ2V');
+  </script>
+
+  <!-- GOOGLE ADSENSE -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7441955238773256" crossorigin="anonymous"></script>
+
+  <!-- NOTIFICACIONES PUSH DE ONESIGNAL -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "fe25e3c8-f6ea-48fc-85f7-a9f1fa1a0263",
+        notifyButton: {
+          enable: true,
+        },
+      });
+    });
+  </script>
+
+  <!-- SEO y Open Graph para Redes Sociales -->
+  <meta name="description" content="Periódico digital independiente con las noticias más relevantes de Ciudad Juárez y la frontera. Director General: Juan Manuel Carmona Escárcega.">
+  <meta property="og:title" content="PasóEnJuárez | Noticias de la Frontera">
+  <meta property="og:description" content="Entérate de lo que pasa en Ciudad Juárez: seguridad, economía, clima, local y más.">
+  <meta property="og:image" content="https://pasoenjuarez.com/images/header-bg.jpg">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pasoenjuarez.com">
+  <link rel="canonical" href="https://pasoenjuarez.com">
+
+  <!-- DATOS ESTRUCTURADOS (SCHEMA.ORG) PARA GOOGLE -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "NewsMediaOrganization",
+    "name": "PasóEnJuárez",
+    "url": "https://pasoenjuarez.com",
+    "logo": "https://pasoenjuarez.com/images/header-bg.jpg",
+    "email": "direccion.pasoenjuarez@gmail.com",
+    "founder": {
+      "@type": "Person",
+      "name": "Juan Manuel Carmona Escárcega",
+      "jobTitle": "Director General"
+    },
+    "editor": {
+      "@type": "Person",
+      "name": "Juan Manuel Carmona Escárcega",
+      "jobTitle": "Director General"
+    },
+    "sameAs": [
+      "https://www.facebook.com/profile.php?id=100089735558339"
+    ]
+  }
+  </script>
+
+  <!-- Preconexión acelerada a tu subdominio proxied en Cloudflare -->
+  <link rel="preconnect" href="https://api.pasoenjuarez.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Estilos rápidos para el buscador fijo y carrusel -->
+  <style>
+    .buscador-publico-wrapper {
+      position: sticky;
+      top: 10px;
+      z-index: 99;
+      margin-bottom: 25px;
+    }
+    .buscador-publico-wrapper input {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 2px solid #0284c7;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .buscador-publico-wrapper input:focus {
+      border-color: #38bdf8;
+    }
+    
+    /* Ocultar cajas de banners sin anuncios activos para evitar objeciones de AdSense */
+    .caja-banner-vertical:empty, .caja-banner-movil:empty {
+      display: none !important;
+    }
+
+    /* Estilos limpios para el carrusel horizontal */
+    #contenedor-destacadas-grid::-webkit-scrollbar {
+      height: 6px;
+    }
+    #contenedor-destacadas-grid::-webkit-scrollbar-thumb {
+      background: #0284c7;
+      border-radius: 10px;
+    }
+    #contenedor-destacadas-grid::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO -->
+  <header class="header-oficial">
+    <div class="banner-imagen-full">
+      <div class="banner-img-container">
+        <a href="/">
+          <img src="images/header-bg.jpg" alt="Pasó En Juárez Header" class="header-banner-img" loading="eager" fetchpriority="high">
+        </a>
+      </div>
+    </div>
+
+    <!-- BARRA DE WIDGETS -->
+    <div class="barra-widgets-oficial" style="background: #0f172a; color: #f8fafc; padding: 8px 15px; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid #0284c7;">
+      
+      <div id="widget-director" style="font-weight: 500; color: #38bdf8;">👤 Director General: Juan Manuel Carmona Escárcega</div>
+
+      <div id="widget-fecha" style="font-weight: 500;">📅 Cargar fecha...</div>
+      
+      <div id="widget-clima-container" style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 1.2rem;">🌤️</span>
+        <div style="display: flex; flex-direction: column; line-height: 1.2;">
+          <span id="clima-principal" style="font-size: 0.85rem; font-weight: 600;">Juárez: Cargando...</span>
+          <span id="clima-detalles" style="font-size: 0.75rem; color: #94a3b8;">Sensación y humedad...</span>
+        </div>
+      </div>
+
+      <div id="widget-dolar" style="font-weight: 500;">💵 Dólar: Cargando...</div>
+      
+      <div id="widget-puentes" style="font-weight: 500; position: relative; display: inline-block;">
+        <button id="btn-menu-puentes" style="background: transparent; border: none; color: #f8fafc; font-size: 0.85rem; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+          🚗 Puentes en Vivo ▾
+        </button>
+        <div id="dropdown-puentes" style="display: none; position: absolute; top: 100%; right: 0; background: #0f172a; border: 1px solid #334155; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); z-index: 1000; min-width: 260px; padding: 6px 0; margin-top: 5px;">
+          <a href="https://www.youtube.com/@fpfch/streams" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #1e293b;">• Canal General FPFCH</a>
+          <a href="https://www.youtube.com/watch?v=mp3RS0y77tY" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #1e293b;">• Puente Libre (Córdova)</a>
+          <a href="https://www.youtube.com/@fpfch/streams" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem; border-bottom: 1px solid #1e293b;">• Puente Paso del Norte (Santa Fe)</a>
+          <a href="https://www.youtube.com/watch?v=GC5RY3zipa4" target="_blank" rel="noopener" style="display: block; padding: 8px 15px; color: #38bdf8; text-decoration: none; font-size: 0.85rem;">• Puente Zaragoza</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENÚ DE NAVEGACIÓN -->
+    <nav id="menu-navegacion" aria-label="Menú principal de categorías">
+      <a href="index.html" class="nav-btn active" data-categoria="todas">Inicio</a>
+      <a href="index.html?cat=seguridad" class="nav-btn" data-categoria="seguridad">Seguridad</a>
+      <a href="index.html?cat=economia" class="nav-btn" data-categoria="economia">Economía</a>
+      <a href="index.html?cat=local" class="nav-btn" data-categoria="local">Local</a>
+      <a href="index.html?cat=politica" class="nav-btn" data-categoria="politica">Política</a>
+      <a href="index.html?cat=tecnologia" class="nav-btn" data-categoria="tecnologia">Tecnología</a>
+      <a href="index.html?cat=medio%20ambiente" class="nav-btn" data-categoria="medio ambiente">Medio Ambiente</a>
+      <a href="index.html?cat=historia" class="nav-btn" data-categoria="historia">Historia</a>
+      <a href="index.html?cat=migracion" class="nav-btn" data-categoria="migracion">Migración</a>
+      <a href="index.html?cat=clima" class="nav-btn" data-categoria="clima">Clima</a>
+      <a href="index.html?cat=cultura" class="nav-btn" data-categoria="cultura">Cultura</a>
+    </nav>
+  </header>
+
+  <!-- LAYOUT PRINCIPAL -->
+  <div class="layout-principal">
+
+    <!-- PUBLICIDAD IZQUIERDA (Escritorio) -->
+    <aside class="columna-publicidad publicidad-izquierda" aria-label="Publicidad lateral izquierda">
+      <div class="caja-banner-vertical" data-posicion-anuncio="0"></div>
+      <div class="caja-banner-vertical" data-posicion-anuncio="1"></div>
+    </aside>
+
+    <!-- BLOQUE CENTRAL -->
+    <div class="bloque-central">
+      
+      <!-- BUSCADOR FIJO AL HACER SCROLL -->
+      <div class="buscador-publico-wrapper">
+        <input type="text" id="input-buscador-publico" placeholder="🔍 Buscar noticias en PasóEnJuárez...">
+      </div>
+
+      <!-- SECCIÓN DE DESTACADAS EN CARRUSEL AUTOMÁTICO HORIZONTAL -->
+      <section id="seccion-destacadas-categorias" style="margin-bottom: 30px; position: relative;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 2px solid #0284c7; padding-bottom: 6px;">
+          <h3 style="color: #38bdf8; font-size: 1.1rem; margin: 0;">
+            🌟 Lo Más Reciente por Categoría
+          </h3>
+          <!-- Botones de control manual -->
+          <div style="display: flex; gap: 6px;">
+            <button id="btn-carrusel-prev" style="background: #1e293b; color: #38bdf8; border: 1px solid #334155; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center;" title="Anterior" aria-label="Anterior">‹</button>
+            <button id="btn-carrusel-next" style="background: #1e293b; color: #38bdf8; border: 1px solid #334155; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center;" title="Siguiente" aria-label="Siguiente">›</button>
+          </div>
+        </div>
+
+        <!-- Contenedor del carrusel deslizable -->
+        <div id="contenedor-destacadas-grid" style="display: flex; gap: 14px; overflow-x: auto; scroll-behavior: smooth; padding-bottom: 10px;">
+          <p style="color: #94a3b8; font-size: 0.85rem;">Cargando destacadas...</p>
+        </div>
+      </section>
+
+      <!-- BANNER MÓVIL 1 (Arriba de noticias) -->
+      <div class="caja-banner-movil caja-banner-vertical" data-posicion-anuncio="0" style="margin-bottom: 20px;"></div>
+
+      <main class="contenedor-noticias">
+        <p style="color: #94a3b8; text-align: center; width: 100%;">Cargando noticias...</p>
+      </main>
+
+      <!-- BANNER MÓVIL 2 (Antes de cronología) -->
+      <div class="caja-banner-movil caja-banner-vertical" data-posicion-anuncio="1" style="margin-bottom: 20px;"></div>
+
+      <section class="seccion-cronologica">
+        <div class="cronologica-header">
+          <h3><span>Última Hora</span> Cronología de noticias</h3>
+        </div>
+        <div class="carrusel-deslizable" id="carrusel-cronologico">
+          <p style="color: #94a3b8; padding: 10px;">Cargando cronología...</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- PUBLICIDAD DERECHA (Escritorio) -->
+    <aside class="columna-publicidad publicidad-derecha" aria-label="Publicidad lateral derecha">
+      <div class="caja-banner-vertical" data-posicion-anuncio="2"></div>
+      <div class="caja-banner-vertical" data-posicion-anuncio="3"></div>
+    </aside>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 PasóEnJuárez. Periódico digital independiente.</p>
+    <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 4px;">Director General: <strong style="color: #f8fafc;">Juan Manuel Carmona Escárcega</strong></p>
+    <p style="font-size: 0.82rem; margin-top: 8px;">
+      <a href="/politica-de-privacidad.html" style="color: #38bdf8; text-decoration: none;">Política de Privacidad</a> | 
+      <a href="/contacto.html" style="color: #38bdf8; text-decoration: none;">Contacto y Directorio</a> | 
+      <a href="https://www.facebook.com/profile.php?id=100089735558339" target="_blank" rel="noopener" style="color: #38bdf8; text-decoration: none;">Facebook Oficial</a>
+    </p>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+
+  <!-- Asignación dinámica de la URL en las etiquetas Open Graph -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const ogUrl = document.querySelector('meta[property="og:url"]');
+      if (ogUrl) ogUrl.setAttribute('content', window.location.href);
+    });
+  </script>
+
+</body>
+</html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PasóEnJuárez | Periódico digital de Ciudad Juárez</title>
   <meta name="description" content="Entérate de lo más relevante en Ciudad Juárez: seguridad, política, economía, puentes internacionales y noticias al momento.">
