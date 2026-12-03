@@ -6,7 +6,6 @@ const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_U
 let listaNoticiasCargadas = [];
 let idsDestacadasTop4 = new Set();
 let paginaActual = 0;
-const NOTICIAS_POR_PAGINA = 12;
 const NOTICIAS_POR_PAGINA = 16;
 let categoriaActual = 'todas';
 
@@ -210,7 +209,6 @@ async function cargarNoticiasDestacadasPorCategoria() {
   const cacheTime = localStorage.getItem('cache_destacadas_time');
 
   if (cacheDestacadas && cacheTime && (ahora - Number(cacheTime) < CACHE_TTL_MS)) {
-    renderizarDestacadas(JSON.parse(cacheDestacadas), contenedor);
     const parsed = JSON.parse(cacheDestacadas);
     idsDestacadasTop4 = new Set(parsed.slice(0, 4).map(n => String(n.id)));
     renderizarDestacadas(parsed, contenedor);
@@ -285,8 +283,6 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
   const listaDesarrollo = document.getElementById('lista-en-desarrollo');
   const listaNoTePierdas = document.getElementById('lista-no-te-pierdas');
 
-  // Si es búsqueda o página > 0, ocultamos el Hero y mostramos solo la cuadrícula de resultados
-  if (esBusqueda || paginaActual > 0 || noticias.length < 4) {
   // Cintillo rojo URGENTE siempre muestra la más reciente absoluta
   if (noticias.length > 0) {
     const cintillo = document.getElementById('cintillo-urgente');
@@ -305,32 +301,21 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
     return;
   }
 
-  if (heroBloque) heroBloque.style.display = 'grid';
   // Excluir en portada principal las 4 notas que ya aparecen en la fila superior
   const disponibles = noticias.filter(n => !idsDestacadasTop4.has(String(n.id)));
   const pool = disponibles.length >= 4 ? disponibles : noticias;
 
-  // 1. Cintillo rojo URGENTE (Nota #1)
-  const notaPrincipal = noticias[0];
-  const cintillo = document.getElementById('cintillo-urgente');
-  const linkUrgente = document.getElementById('link-urgente');
-  if (cintillo && linkUrgente && notaPrincipal) {
-    linkUrgente.textContent = notaPrincipal.titulo;
-    linkUrgente.href = `/api/noticia?id=${notaPrincipal.id}/${generarSlug(notaPrincipal.titulo)}`;
-    cintillo.style.display = 'flex';
   if (pool.length < 4) {
     if (heroBloque) heroBloque.style.display = 'none';
     renderizarTarjetasGrid(pool, contenedorGrid, esBusqueda);
     return;
   }
 
-  // 2. Hero Columna Izquierda (Titular grande + resumen + 2 enlaces rápidos)
   if (heroBloque) heroBloque.style.display = 'grid';
 
   // 1. Nota Principal Hero (índice 0 del pool sin repetir)
   const notaPrincipal = pool[0];
   const resumenHero = (notaPrincipal.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 185) + '...';
-  const subNotas = noticias.slice(1, 3);
   const subNotas = pool.slice(1, 3);
   if (heroIzq) {
     heroIzq.innerHTML = `
@@ -343,7 +328,6 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
     `;
   }
 
-  // 3. Hero Columna Centro (Foto gigante con etiqueta roja)
   // 2. Hero Columna Centro (Foto gigante)
   if (heroCentro) {
     const imgHero = obtenerImagenPrincipal(notaPrincipal);
@@ -354,10 +338,8 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
     `;
   }
 
-  // 4. Hero Columna Derecha ("EN DESARROLLO" - Notas 3 a 6 con hora)
   // 3. Hero Columna Derecha ("EN DESARROLLO" - Notas 3 a 6 del pool)
   if (listaDesarrollo) {
-    const enDesarrollo = noticias.slice(3, 7);
     const enDesarrollo = pool.slice(3, 7);
     listaDesarrollo.innerHTML = enDesarrollo.map(nota => {
       const hora = nota.created_at
@@ -374,10 +356,8 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
     }).join('');
   }
 
-  // 5. Sidebar Derecho ("NO TE PIERDAS ESTO" - Notas 7 a 11)
   // 4. Sidebar Derecho ("NO TE PIERDAS ESTO" - Notas 7 a 11 del pool)
   if (listaNoTePierdas) {
-    const sidebarNotas = noticias.slice(7, 12);
     const sidebarNotas = pool.slice(7, 12);
     listaNoTePierdas.innerHTML = sidebarNotas.map(nota => {
       const thumb = obtenerImagenPrincipal(nota);
@@ -390,8 +370,6 @@ function renderizarPortadaCNN(noticias, contenedorGrid, esBusqueda = false) {
     }).join('');
   }
 
-  // 6. Cuadrícula inferior "MÁS NOTICIAS EN CIUDAD JUÁREZ" (Notas restantes)
-  const restoNoticias = noticias.slice(1);
   // 5. Cuadrícula inferior "MÁS NOTICIAS EN CIUDAD JUÁREZ" (Notas restantes sin repetir la principal ni EN DESARROLLO)
   const restoNoticias = pool.slice(7);
   renderizarTarjetasGrid(restoNoticias, contenedorGrid, false);
