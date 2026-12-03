@@ -2,9 +2,19 @@ import fs from 'fs';
 import path from 'path';
 import { createClient } from '@supabase/supabase-js';
 
-const SUPABASE_URL = 'https://akwnmorymjhthdkcebri.supabase.co';
+const SUPABASE_URL = 'https://pasoenjuarez-cache.direccion-pasoenjuarez.workers.dev';
+const SUPABASE_DIRECT_ORIGIN = 'https://akwnmorymjhthdkcebri.supabase.co';
 const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFrd25tb3J5bWpodGhka2NlYnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwMTYwMTQsImV4cCI6MjEwMjU5MjAxNH0.bIwjqCL1ckId5hnGFPfropYBMrv92V7ecAYkGfe1QL8';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function proxificarUrlCloudflare(url) {
+  if (!url || typeof url !== 'string') return url;
+  const limpia = url.trim();
+  if (limpia.startsWith(SUPABASE_DIRECT_ORIGIN)) {
+    return limpia.replace(SUPABASE_DIRECT_ORIGIN, SUPABASE_URL);
+  }
+  return limpia;
+}
 
 function escaparHtml(texto) {
   return String(texto || '')
@@ -21,7 +31,10 @@ function obtenerFotoOg(nota) {
     const lista = Array.isArray(raw) ? raw : String(raw).split(',');
     const primera = lista.map(s => String(s).trim()).find(Boolean);
     if (primera) {
-      return primera.startsWith('http') ? primera : `https://pasoenjuarez.com/${primera.replace(/^\/+/, '')}`;
+      const urlProxificada = proxificarUrlCloudflare(primera);
+      return urlProxificada.startsWith('http')
+        ? urlProxificada
+        : `https://pasoenjuarez.com/${urlProxificada.replace(/^\/+/, '')}`;
     }
   }
   if (nota.video_url) {
@@ -51,20 +64,11 @@ export default async function handler(req, res) {
     let html = fs.readFileSync(rutaHtml, 'utf8');
 
     if (idLimpio) {
-      let { data: nota } = await supabase
+      const { data: nota } = await supabase
         .from('Noticias')
         .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
         .eq('id', idLimpio)
         .single();
-
-      if (!nota) {
-        const resAlt = await supabase
-          .from('noticias')
-          .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
-          .eq('id', idLimpio)
-          .single();
-        nota = resAlt.data;
-      }
 
       if (nota) {
         const titulo = escaparHtml(nota.titulo || 'PasóEnJuárez');
