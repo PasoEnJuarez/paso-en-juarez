@@ -544,14 +544,24 @@
     }
 
     async function inicializarPublicidad() {
-      if (!supabaseClient) return;
       try {
         let anuncios = null;
         const cA = localStorage.getItem('cache_anuncios_v2'), cT = localStorage.getItem('cache_anuncios_time');
-        if (cA && cT && (Date.now() - Number(cT) < CACHE_TTL_MS)) anuncios = JSON.parse(cA);
-        else {
-          const { data } = await supabaseClient.from('Anuncios').select('posicion, imagen_desktop, imagen, link, nombre');
-          if (data) { anuncios = data; localStorage.setItem('cache_anuncios_v2', JSON.stringify(data)); localStorage.setItem('cache_anuncios_time', Date.now().toString()); }
+        if (cA && cT && (Date.now() - Number(cT) < CACHE_TTL_MS)) {
+          anuncios = JSON.parse(cA);
+        } else {
+          const res = await fetch('/api/feed?tipo=anuncios');
+          if (res.ok) {
+            const json = await res.json();
+            anuncios = json.anuncios || [];
+          } else if (supabaseClient) {
+            const { data } = await supabaseClient.from('Anuncios').select('posicion, imagen_desktop, imagen, link, nombre');
+            anuncios = data || [];
+          }
+          if (anuncios) {
+            localStorage.setItem('cache_anuncios_v2', JSON.stringify(anuncios));
+            localStorage.setItem('cache_anuncios_time', Date.now().toString());
+          }
         }
         document.querySelectorAll('.sidebar-articulo .caja-banner-vertical').forEach(el => {
           const idx = Number(el.getAttribute('data-posicion-anuncio'));
@@ -572,6 +582,19 @@
       if (!lista.length) {
         const cFeed = sessionStorage.getItem('cache_feed_editorial_v1');
         if (cFeed) { const p = JSON.parse(cFeed); if (Date.now() - p.timestamp < CACHE_TTL_MS) lista = p.data; }
+      }
+      if (!lista.length) {
+        try {
+          const res = await fetch('/api/feed?tipo=portada&cat=todas&page=0');
+          if (res.ok) {
+            const json = await res.json();
+            lista = json.noticias || [];
+            if (lista.length) {
+              localStorage.setItem('cache_noticias_portada_v1', JSON.stringify(lista));
+              sessionStorage.setItem('cache_feed_editorial_v1', JSON.stringify({ timestamp: Date.now(), data: lista }));
+            }
+          }
+        } catch (e) {}
       }
       if (!lista.length && supabaseClient) {
         const { data } = await supabaseClient.from('Noticias').select('id, titulo, categoria, created_at, imagen_url').order('created_at', { ascending: false }).limit(10);
@@ -638,10 +661,26 @@
       const id = obtenerIdDesdeUrl(), cont = document.getElementById('noticia-detalle-container');
       if (!id) { cont.innerHTML = `<p style="color:#b81414;padding:20px;">No se especificó ningún ID de noticia.</p>`; return; }
       const cNota = sessionStorage.getItem(`cache_nota_${id}`);
-      if (cNota) { const p = JSON.parse(cNota); if (Date.now() - p.timestamp < CACHE_TTL_MS && p.nota) { renderizarDetalleNota(p.nota, cont); return; } }
-      if (!supabaseClient) return;
-      let { data: nota } = await supabaseClient.from('Noticias').select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url').eq('id', id).single();
-      if (!nota) { const r = await supabaseClient.from('noticias').select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url').eq('id', id).single(); nota = r.data; }
+      if (cNota) {
+        const p = JSON.parse(cNota);
+        if (Date.now() - p.timestamp < CACHE_TTL_MS && p.nota) { renderizarDetalleNota(p.nota, cont); return; }
+      }
+
+      let nota = null;
+      try {
+        const res = await fetch(`/api/feed?tipo=nota&id=${id}`);
+        if (res.ok) {
+          const json = await res.json();
+          nota = json.nota;
+        }
+      } catch (e) {}
+
+      if (!nota && supabaseClient) {
+        let { data } = await supabaseClient.from('Noticias').select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url').eq('id', id).single();
+        if (!data) { const r = await supabaseClient.from('noticias').select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url').eq('id', id).single(); data = r.data; }
+        nota = data;
+      }
+
       if (!nota) { cont.innerHTML = `<p style="color:#b81414;padding:20px;">La noticia solicitada no existe.</p>`; return; }
       sessionStorage.setItem(`cache_nota_${id}`, JSON.stringify({ timestamp: Date.now(), nota }));
       renderizarDetalleNota(nota, cont);
