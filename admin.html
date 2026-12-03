@@ -282,10 +282,12 @@
     const IMG_DEFAULT = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='50'%3E%3Crect width='50' height='50' fill='%23334155'/%3E%3Ctext x='50%25' y='50%25' fill='%2394a3b8' font-size='10' text-anchor='middle' dominant-baseline='central'%3ES/I%3C/text%3E%3C/svg%3E";
 
     function limpiarCacheLocal() {
-      localStorage.removeItem('cache_destacadas_v2');
-      localStorage.removeItem('cache_destacadas_time');
+      localStorage.removeItem('cache_destacadas_v3');
+      localStorage.removeItem('cache_destacadas_time_v3');
+      localStorage.removeItem('cache_noticias_portada_v1');
       localStorage.removeItem('cache_anuncios_v2');
       localStorage.removeItem('cache_anuncios_time');
+      sessionStorage.removeItem('cache_feed_editorial_v1');
     }
 
     function comprimirImagenWebP(archivo, anchoMaximo = 1200, calidad = 0.8) {
@@ -532,7 +534,10 @@
           const compDesktop = await comprimirImagenWebP(fileDesktop, 800, 0.8);
           const nameDesktop = `banner_desk_${posicion}_${Date.now()}.webp`;
           
-          await supabaseClient.storage.from('imagenes-noticias').upload(nameDesktop, compDesktop, { upsert: true });
+          await supabaseClient.storage.from('imagenes-noticias').upload(nameDesktop, compDesktop, {
+            cacheControl: '31536000',
+            upsert: true
+          });
           urlDesktop = supabaseClient.storage.from('imagenes-noticias').getPublicUrl(nameDesktop).data.publicUrl;
         }
 
@@ -540,7 +545,10 @@
           const compMovil = await comprimirImagenWebP(fileMovil, 800, 0.8);
           const nameMovil = `banner_movil_${posicion}_${Date.now()}.webp`;
           
-          await supabaseClient.storage.from('imagenes-noticias').upload(nameMovil, compMovil, { upsert: true });
+          await supabaseClient.storage.from('imagenes-noticias').upload(nameMovil, compMovil, {
+            cacheControl: '31536000',
+            upsert: true
+          });
           urlMovil = supabaseClient.storage.from('imagenes-noticias').getPublicUrl(nameMovil).data.publicUrl;
         }
 
