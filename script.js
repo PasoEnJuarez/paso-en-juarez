@@ -1,4 +1,5 @@
-const SUPABASE_URL = 'https://akwnmorymjhthdkcebri.supabase.co';
+const SUPABASE_URL = 'https://pasoenjuarez-cache.direccion-pasoenjuarez.workers.dev';
+const SUPABASE_DIRECT_ORIGIN = 'https://akwnmorymjhthdkcebri.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFrd25tb3J5bWpodGhka2NlYnJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwMTYwMTQsImV4cCI6MjEwMjU5MjAxNH0.bIwjqCL1ckId5hnGFPfropYBMrv92V7ecAYkGfe1QL8';
 
 const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
@@ -11,6 +12,15 @@ let categoriaActual = 'todas';
 
 const cacheNoticias = new Map();
 const CACHE_TTL_MS = 15 * 60 * 1000;
+
+function proxificarUrlCloudflare(url) {
+  if (!url || typeof url !== 'string') return url;
+  const limpia = url.trim();
+  if (limpia.startsWith(SUPABASE_DIRECT_ORIGIN)) {
+    return limpia.replace(SUPABASE_DIRECT_ORIGIN, SUPABASE_URL);
+  }
+  return limpia;
+}
 
 function generarSlug(texto) {
   if (!texto) return 'noticia';
@@ -50,7 +60,9 @@ function obtenerListaFotos(nota) {
   const textoImagenes = nota.imagen_url || nota.galeria || nota.imagen || nota.imagenes;
   if (!textoImagenes) return [];
   let listaFotos = Array.isArray(textoImagenes) ? textoImagenes : String(textoImagenes).split(',');
-  return listaFotos.map(img => String(img).replace(/\\/g, '/').trim()).filter(img => img.length > 0);
+  return listaFotos
+    .map(img => proxificarUrlCloudflare(String(img).replace(/\\/g, '/').trim()))
+    .filter(img => img.length > 0);
 }
 
 function obtenerYouTubeId(videoUrl) {
@@ -112,7 +124,7 @@ async function inicializarPublicidad() {
     espaciosEscritorio.forEach((contenedor) => {
       const index = Number(contenedor.getAttribute('data-posicion-anuncio'));
       const anuncio = anuncios.find(a => Number(a.posicion) === index);
-      let foto = anuncio ? anuncio.imagen_desktop : null;
+      let foto = anuncio ? proxificarUrlCloudflare(anuncio.imagen_desktop) : null;
 
       if (anuncio && foto) {
         contenedor.style.display = 'block';
@@ -138,7 +150,7 @@ async function inicializarPublicidad() {
       if (indexStr !== null) {
         const index = Number(indexStr);
         const anuncio = anuncios.find(a => Number(a.posicion) === index);
-        let fotoMovil = anuncio ? anuncio.imagen_movil : null;
+        let fotoMovil = anuncio ? proxificarUrlCloudflare(anuncio.imagen_movil) : null;
 
         if (anuncio && fotoMovil) {
           contenedor.style.display = 'block';
@@ -237,7 +249,7 @@ async function cargarNoticiasDestacadasPorCategoria() {
       .from('Noticias')
       .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
       .order('created_at', { ascending: false })
-      .limit(40);
+      .limit(20);
 
     if (error) throw error;
 
