@@ -64,11 +64,20 @@ export default async function handler(req, res) {
     let html = fs.readFileSync(rutaHtml, 'utf8');
 
     if (idLimpio) {
-      const { data: nota } = await supabase
+      let { data: nota } = await supabase
         .from('Noticias')
         .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
         .eq('id', idLimpio)
         .single();
+
+      if (!nota) {
+        const resAlt = await supabase
+          .from('noticias')
+          .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
+          .eq('id', idLimpio)
+          .single();
+        nota = resAlt.data;
+      }
 
       if (nota) {
         const titulo = escaparHtml(nota.titulo || 'PasóEnJuárez');
