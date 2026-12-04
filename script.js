@@ -526,6 +526,49 @@ async function cargarNoticiasEnVivo(categoria = 'todas', direccion = 0) {
   }
 }
 
+function iniciarCarruselDestacadas() {
+  const carrusel = document.getElementById('contenedor-destacadas-grid');
+  if (!carrusel) return;
+
+  const intervaloMs = 4000;
+  let timerId = null;
+
+  const avanzar = () => {
+    const tarjetas = carrusel.querySelectorAll('.card-top-destacada');
+    if (tarjetas.length <= 1) return;
+
+    const anchoPaso = tarjetas[0].getBoundingClientRect().width + 18;
+    const maxScroll = carrusel.scrollWidth - carrusel.clientWidth;
+
+    if (maxScroll <= 0) return;
+
+    if (carrusel.scrollLeft + anchoPaso >= maxScroll - 4) {
+      carrusel.scrollTo({ left: 0, behavior: 'smooth' });
+    } else {
+      carrusel.scrollBy({ left: anchoPaso, behavior: 'smooth' });
+    }
+  };
+
+  const iniciar = () => {
+    detener();
+    timerId = setInterval(avanzar, intervaloMs);
+  };
+
+  const detener = () => {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  };
+
+  carrusel.addEventListener('mouseenter', detener);
+  carrusel.addEventListener('mouseleave', iniciar);
+  carrusel.addEventListener('touchstart', detener, { passive: true });
+  carrusel.addEventListener('touchend', () => setTimeout(iniciar, 2500), { passive: true });
+
+  iniciar();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(window.location.search);
   const catUrl = params.get('cat');
@@ -543,6 +586,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   cargarNoticiasEnVivo(categoriaInicial, 0);
   cargarNoticiasDestacadasPorCategoria();
+  iniciarCarruselDestacadas();
   inicializarPublicidad();
   inicializarWidgetsGlobales();
 
