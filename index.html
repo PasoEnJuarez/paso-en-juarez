@@ -64,7 +64,7 @@
   }
   </script>
 
-  <link rel="preconnect" href="https://api.pasoenjuarez.com">
+  <link rel="preconnect" href="https://pasoenjuarez-cache.direccion-pasoenjuarez.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" href="styles.css?v=5">
 
@@ -79,7 +79,6 @@
       --filete-suave: #c7c0b2;
     }
 
-    /* Fondo con textura de papel periódico impreso (cero peso extra de red) */
     body {
       background-color: var(--papel-periodico) !important;
       background-image:
@@ -93,7 +92,6 @@
       margin: 0;
     }
 
-    /* Cintillo de datos estilo periódico impreso */
     .barra-widgets-oficial {
       background-color: var(--papel-tarjeta) !important;
       color: var(--tinta-negra) !important;
@@ -114,7 +112,6 @@
       font-weight: 700 !important;
     }
 
-    /* Buscador estilo hemeroteca / prensa */
     .barra-buscador-editorial {
       max-width: 1220px;
       margin: 14px auto 0;
@@ -139,7 +136,6 @@
       background: #fffdf8;
     }
 
-    /* Cintillo rojo URGENTE */
     .cintillo-urgente {
       background-color: var(--rojo-prensa);
       color: #fffdf8;
@@ -167,18 +163,17 @@
     }
     .cintillo-urgente a:hover { text-decoration: underline; }
 
-    /* Contenedor Principal */
     .contenedor-portada {
       max-width: 1220px;
       margin: 20px auto 50px;
       padding: 0 16px;
     }
 
-    /* 1. Carrusel Superior con Doble Línea de Primera Plana */
+    /* 1. Tira / Carrusel Superior de Destacadas */
     .tira-destacadas {
-      display: block;
-      position: relative;
-      overflow: hidden;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
       padding-top: 14px;
       padding-bottom: 22px;
       margin-bottom: 26px;
@@ -192,6 +187,10 @@
       background: transparent !important;
       padding-right: 18px;
       border-right: 1px solid var(--filete-suave);
+    }
+    .card-top-destacada:last-child {
+      border-right: none;
+      padding-right: 0;
     }
     .card-top-img {
       position: relative;
@@ -328,7 +327,6 @@
       letter-spacing: 0.5px;
     }
 
-    /* Columna derecha del Hero: Recuadro redondeado clásico */
     .columna-desarrollo {
       border: 1.5px solid var(--tinta-negra);
       border-radius: 12px;
@@ -462,7 +460,6 @@
       color: var(--tinta-gris);
     }
 
-    /* Sidebar derecho */
     .sidebar-portada {
       border-left: 1px solid var(--filete-suave);
       padding-left: 24px;
@@ -501,7 +498,6 @@
       color: var(--rojo-prensa);
     }
 
-    /* Paginación limpia */
     .paginacion-editorial {
       grid-column: 1 / -1;
       display: flex;
@@ -525,6 +521,8 @@
     .btn-pag:disabled { opacity: 0.4; pointer-events: none; }
 
     @media (max-width: 1024px) {
+      .tira-destacadas { grid-template-columns: repeat(2, 1fr); }
+      .card-top-destacada:nth-child(2n) { border-right: none; padding-right: 0; }
       .bloque-hero-cnn { grid-template-columns: 1fr; }
       .columna-desarrollo { border-left: none; padding-left: 18px; padding-top: 18px; }
       .hero-texto-izq { border-right: none; padding-right: 0; border-bottom: 1px solid var(--filete-suave); padding-bottom: 18px; }
@@ -532,6 +530,17 @@
       .sidebar-portada { border-left: none; padding-left: 0; border-top: 2px solid var(--tinta-negra); padding-top: 20px; }
     }
     @media (max-width: 640px) {
+      .tira-destacadas {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 14px;
+      }
+      .tira-destacadas .card-top-destacada {
+        flex: 0 0 82%;
+        scroll-snap-align: start;
+      }
       .grid-noticias-cards { grid-template-columns: 1fr; }
       .card-noticia-cnn { border-right: none; padding-left: 0; padding-right: 0; }
       .hero-foto-centro img { height: 240px; }
@@ -541,7 +550,6 @@
 </head>
 <body>
 
-  <!-- ENCABEZADO OFICIAL -->
   <header class="header-oficial">
     <div class="banner-imagen-full">
       <div class="banner-img-container">
@@ -551,7 +559,6 @@
       </div>
     </div>
 
-    <!-- BARRA DE WIDGETS ESTILO CINTILLO DE PERIÓDICO -->
     <div class="barra-widgets-oficial" style="padding: 8px 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
       <div id="widget-director">👤 Director General: Juan Manuel Carmona Escárcega</div>
       <div id="widget-fecha">📅 Cargar fecha...</div>
@@ -576,7 +583,6 @@
       </div>
     </div>
 
-    <!-- MENÚ DE NAVEGACIÓN -->
     <nav id="menu-navegacion" aria-label="Menú principal de categorías">
       <a href="index.html" class="nav-btn active" data-categoria="todas">Inicio</a>
       <a href="index.html?cat=seguridad" class="nav-btn" data-categoria="seguridad">Seguridad</a>
@@ -593,7 +599,6 @@
     </nav>
   </header>
 
-  <!-- CINTILLO ROJO URGENTE -->
   <div class="cintillo-urgente" id="cintillo-urgente">
     <div>
       <strong>URGENTE</strong>
@@ -602,23 +607,18 @@
     <span style="cursor:pointer; font-weight:bold;" onclick="document.getElementById('cintillo-urgente').style.display='none'">✕</span>
   </div>
 
-  <!-- BUSCADOR RÁPIDO -->
   <div class="barra-buscador-editorial">
     <input type="text" id="input-buscador-publico" placeholder="🔍 Buscar en la edición de hoy...">
   </div>
 
-  <!-- CONTENEDOR EDITORIAL DE PORTADA -->
   <div class="contenedor-portada">
 
-    <!-- 1. CARRUSEL SUPERIOR DE NOTICIAS DESTACADAS -->
-    <section id="contenedor-destacadas-grid" class="tira-destacadas" aria-label="Noticias destacadas en movimiento">
+    <section id="contenedor-destacadas-grid" class="tira-destacadas" aria-label="Noticias destacadas">
       <p style="color: #3d3b37; font-size: 0.9rem;">Cargando noticias destacadas...</p>
     </section>
 
-    <!-- BANNER MÓVIL 1 -->
     <div class="caja-banner-movil caja-banner-vertical" data-posicion-anuncio="0" style="margin-bottom: 20px;"></div>
 
-    <!-- 2. BLOQUE HERO ASIMÉTRICO (NOTICIA PRINCIPAL + EN DESARROLLO) -->
     <section class="bloque-hero-cnn" id="bloque-hero-principal">
       <div id="hero-col-izq" class="hero-texto-izq"></div>
       <div id="hero-col-centro" class="hero-foto-centro"></div>
@@ -628,7 +628,6 @@
       </aside>
     </section>
 
-    <!-- 3. MÁS NOTICIAS (3 COLUMNAS) + SIDEBAR (ANUNCIOS + NO TE PIERDAS ESTO) -->
     <div class="bloque-inferior-grid">
       <main>
         <h2 class="titulo-seccion-cnn">MÁS NOTICIAS EN CIUDAD JUÁREZ</h2>
@@ -648,7 +647,6 @@
       </aside>
     </div>
 
-    <!-- BANNER MÓVIL 2 -->
     <div class="caja-banner-movil caja-banner-vertical" data-posicion-anuncio="1" style="margin-top: 24px;"></div>
 
   </div>
@@ -663,7 +661,6 @@
     </p>
   </footer>
 
-  <!-- SCRIPTS -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js?v=5"></script>
   <script>
