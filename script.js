@@ -4,6 +4,19 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
 const supabaseClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
+const SECCIONES_PORTADA = [
+  'seguridad',
+  'economia',
+  'local',
+  'politica',
+  'tecnologia',
+  'medio ambiente',
+  'historia',
+  'migracion',
+  'clima',
+  'cultura'
+];
+
 let listaNoticiasCargadas = [];
 let idsDestacadasTop4 = new Set();
 let paginaActual = 0;
@@ -12,6 +25,14 @@ let categoriaActual = 'todas';
 
 const cacheNoticias = new Map();
 const CACHE_TTL_MS = 15 * 60 * 1000;
+
+function normalizarTextoCategoria(texto) {
+  return (texto || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
 
 function proxificarUrlCloudflare(url) {
   if (!url || typeof url !== 'string') return url;
@@ -230,12 +251,12 @@ async function cargarNoticiasDestacadasPorCategoria() {
   if (!contenedor || !supabaseClient) return;
 
   const ahora = Date.now();
-  const cacheDestacadas = localStorage.getItem('cache_destacadas_v2');
-  const cacheTime = localStorage.getItem('cache_destacadas_time');
+  const cacheDestacadas = localStorage.getItem('cache_destacadas_secciones_v1');
+  const cacheTime = localStorage.getItem('cache_destacadas_secciones_time');
 
   if (cacheDestacadas && cacheTime && (ahora - Number(cacheTime) < CACHE_TTL_MS)) {
     const parsed = JSON.parse(cacheDestacadas);
-    idsDestacadasTop4 = new Set(parsed.slice(0, 4).map(n => String(n.id)));
+    idsDestacadasTop4 = new Set(parsed.map(n => String(n.id)));
     renderizarDestacadas(parsed, contenedor);
     if (listaNoticiasCargadas.length > 0) {
       const contNoticias = document.querySelector('.contenedor-noticias');
@@ -249,30 +270,32 @@ async function cargarNoticiasDestacadasPorCategoria() {
       .from('Noticias')
       .select('id, titulo, contenido, categoria, created_at, imagen_url, galeria, video_url')
       .order('created_at', { ascending: false })
-      .limit(20);
+      .limit(120);
 
     if (error) throw error;
 
-    const ultimasPorCategoria = [];
-    const categoriasVistas = new Set();
+    const porSeccion = new Map();
 
     if (destacadas) {
       for (const nota of destacadas) {
         if (!nota.categoria) continue;
-        const catNorm = nota.categoria.toLowerCase().trim();
-        if (!categoriasVistas.has(catNorm)) {
-          categoriasVistas.add(catNorm);
-          ultimasPorCategoria.push(nota);
+        const catNorm = normalizarTextoCategoria(nota.categoria);
+        if (SECCIONES_PORTADA.includes(catNorm) && !porSeccion.has(catNorm)) {
+          porSeccion.set(catNorm, nota);
         }
-        if (ultimasPorCategoria.length === 4) break;
+        if (porSeccion.size === SECCIONES_PORTADA.length) break;
       }
     }
 
-    if (ultimasPorCategoria.length > 0) {
-      idsDestacadasTop4 = new Set(ultimasPorCategoria.map(n => String(n.id)));
-      localStorage.setItem('cache_destacadas_v2', JSON.stringify(ultimasPorCategoria));
-      localStorage.setItem('cache_destacadas_time', ahora.toString());
-      renderizarDestacadas(ultimasPorCategoria, contenedor);
+    const listaFinal = SECCIONES_PORTADA
+      .map(sec => porSeccion.get(sec))
+      .filter(Boolean);
+
+    if (listaFinal.length > 0) {
+      idsDestacadasTop4 = new Set(listaFinal.map(n => String(n.id)));
+      localStorage.setItem('cache_destacadas_secciones_v1', JSON.stringify(listaFinal));
+      localStorage.setItem('cache_destacadas_secciones_time', ahora.toString());
+      renderizarDestacadas(listaFinal, contenedor);
       if (listaNoticiasCargadas.length > 0) {
         const contNoticias = document.querySelector('.contenedor-noticias');
         renderizarPortadaCNN(listaNoticiasCargadas, contNoticias, false);
@@ -284,8 +307,7 @@ async function cargarNoticiasDestacadasPorCategoria() {
 }
 
 function renderizarDestacadas(listaDestacadas, contenedor) {
-  const top4 = listaDestacadas.slice(0, 4);
-  contenedor.innerHTML = top4.map(nota => {
+  contenedor.innerHTML = listaDestacadas.map(nota => {
     const fotoUrl = obtenerImagenPrincipal(nota);
     const resumen = escapaHTML((nota.contenido || '').replace(/\s+/g, ' ').trim().substring(0, 95) + '...');
     return `
