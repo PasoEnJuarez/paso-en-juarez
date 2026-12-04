@@ -66,7 +66,7 @@
 
   <link rel="preconnect" href="https://pasoenjuarez-cache.direccion-pasoenjuarez.workers.dev">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 
   <style>
     :root {
@@ -169,18 +169,30 @@
       padding: 0 16px;
     }
 
-    /* 1. Tira / Carrusel Superior de Destacadas */
+    /* 1. Carrusel Superior de Destacadas por Sección */
     .tira-destacadas {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      display: flex;
       gap: 18px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
       padding-top: 14px;
-      padding-bottom: 22px;
+      padding-bottom: 18px;
       margin-bottom: 26px;
       border-top: 2px solid var(--tinta-negra);
       border-bottom: 3px double var(--tinta-negra);
     }
+    .tira-destacadas::-webkit-scrollbar {
+      height: 7px;
+    }
+    .tira-destacadas::-webkit-scrollbar-thumb {
+      background-color: var(--filete-suave);
+      border-radius: 4px;
+    }
     .card-top-destacada {
+      flex: 0 0 calc(25% - 14px);
+      min-width: 240px;
+      scroll-snap-align: start;
       text-decoration: none;
       color: inherit;
       cursor: pointer;
@@ -521,8 +533,6 @@
     .btn-pag:disabled { opacity: 0.4; pointer-events: none; }
 
     @media (max-width: 1024px) {
-      .tira-destacadas { grid-template-columns: repeat(2, 1fr); }
-      .card-top-destacada:nth-child(2n) { border-right: none; padding-right: 0; }
       .bloque-hero-cnn { grid-template-columns: 1fr; }
       .columna-desarrollo { border-left: none; padding-left: 18px; padding-top: 18px; }
       .hero-texto-izq { border-right: none; padding-right: 0; border-bottom: 1px solid var(--filete-suave); padding-bottom: 18px; }
@@ -530,16 +540,9 @@
       .sidebar-portada { border-left: none; padding-left: 0; border-top: 2px solid var(--tinta-negra); padding-top: 20px; }
     }
     @media (max-width: 640px) {
-      .tira-destacadas {
-        display: flex;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        -webkit-overflow-scrolling: touch;
-        gap: 14px;
-      }
-      .tira-destacadas .card-top-destacada {
+      .card-top-destacada {
         flex: 0 0 82%;
-        scroll-snap-align: start;
+        min-width: 240px;
       }
       .grid-noticias-cards { grid-template-columns: 1fr; }
       .card-noticia-cnn { border-right: none; padding-left: 0; padding-right: 0; }
@@ -613,7 +616,7 @@
 
   <div class="contenedor-portada">
 
-    <section id="contenedor-destacadas-grid" class="tira-destacadas" aria-label="Noticias destacadas">
+    <section id="contenedor-destacadas-grid" class="tira-destacadas" aria-label="Noticias destacadas por sección">
       <p style="color: #3d3b37; font-size: 0.9rem;">Cargando noticias destacadas...</p>
     </section>
 
@@ -662,7 +665,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=6"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       const ogUrl = document.querySelector('meta[property="og:url"]');
