@@ -4,6 +4,30 @@
   <url><loc>https://www.pasoenjuarez.com/contacto.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://www.pasoenjuarez.com/politica-de-privacidad.html</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
   <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=268/habilitan-dos-desviaciones-provisionales-por-obras-de-drenaje-en-paso-inferior-habra-cierres-nocturnos-el-fin-de-semana</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=267/arte-urbano-y-recuperacion-de-espacios-jovenes-transforman-su-entorno-con-murales-por-la-paz</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=266/intentaron-escapar-tras-conducir-al-limite-del-choque-pero-terminaron-arrestados-con-una-pistola-abastecida</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=265/arremete-sin-motivo-aparente-contra-una-camioneta-estacionada-detienen-a-mujer-por-destrozar-cristales-y-carroceria</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.pasoenjuarez.com/noticia.html?id=264/viejas-rencillas-desatan-trifulca-y-danos-a-una-vivienda-cuatro-vecinos-terminan-detenidos-tras-altercado-en-la-via-publica</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
