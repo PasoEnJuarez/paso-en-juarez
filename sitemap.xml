@@ -4,6 +4,36 @@
   <url><loc>https://www.pasoenjuarez.com/contacto.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://www.pasoenjuarez.com/politica-de-privacidad.html</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
   <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=285/estados-unidos-sanciona-a-34-objetivos-ligados-a-red-criminal-incluyen-exfuncionarios-operadores-de-tiempos-compartidos-y-lavadores-de-dinero</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=284/golpe-historico-a-las-cadenas-de-suministro-incautan-mas-de-468-toneladas-de-precursores-quimicos-destinados-a-carteles</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=283/le-cayo-la-ley-por-el-caso-de-las-hermanas-alexa-guadalupe-y-karla-jissel-captura-la-fiscalia-a-presunto-implicado-en-su-desaparicion</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=282/se-cae-el-portal-del-municipio-de-juarez-por-falla-en-su-certificado-de-seguridad</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=281/se-busca-a-chocolata-piden-apoyo-ciudadano-para-localizar-a-perrita-extraviada-en-la-colonia-el-colegio-ofrecen-recompensa</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.pasoenjuarez.com/noticia.html?id=280/localizan-a-joven-desorientada-exterior-de-un-hospital-contaba-con-alerta-de-busqueda-binacional</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
