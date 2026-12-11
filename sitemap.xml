@@ -4,6 +4,12 @@
   <url><loc>https://www.pasoenjuarez.com/contacto.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://www.pasoenjuarez.com/politica-de-privacidad.html</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
   <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=292/arrestan-a-hombre-tras-golpear-con-un-madero-a-su-exsuegro-en-parajes-de-oriente</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.pasoenjuarez.com/noticia.html?id=291/sin-salvavidas-constitucional-mantienen-firme-orden-de-captura-contra-dueno-de-crematorio-plenitud</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
