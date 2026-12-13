@@ -4,6 +4,12 @@
   <url><loc>https://www.pasoenjuarez.com/contacto.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://www.pasoenjuarez.com/politica-de-privacidad.html</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
   <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=294/sujeto-detenido-con-arma-de-uso-exclusivo-del-ejercito-en-la-colonia-tierra-nueva-es-sentenciado-a-mas-de-cuatro-anos-de-prision</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.pasoenjuarez.com/noticia.html?id=293/detienen-a-la-madre-de-implicado-en-la-desaparicion-de-las-hermanas-karla-jissel-y-alexa-guadalupe-la-investigaran-para-determinar-si-tiene-relacion-con-el-caso</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
