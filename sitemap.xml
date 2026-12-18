@@ -4,6 +4,12 @@
   <url><loc>https://www.pasoenjuarez.com/contacto.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://www.pasoenjuarez.com/politica-de-privacidad.html</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
   <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=313/un-rescate-de-cuatro-patas-sacan-a-tres-perritos-atorados-en-un-pasillo-de-40-centimetros</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.pasoenjuarez.com/noticia.html?id=312/por-falta-administrativa-lo-revisan-y-le-resulta-orden-de-aprehension-por-delitos-contra-la-salud</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
