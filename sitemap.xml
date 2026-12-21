@@ -4,6 +4,18 @@
   <url><loc>https://www.pasoenjuarez.com/contacto.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://www.pasoenjuarez.com/politica-de-privacidad.html</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
   <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=323/buscan-a-familiares-de-adulto-mayor-extraviado-en-la-colonia-kilometro-29-solo-recuerda-su-nombre</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=322/buscan-a-familiares-de-adulta-mayor-extraviada-en-la-colonia-chavena-vino-de-visita-del-estado-de-mexico</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.pasoenjuarez.com/noticia.html?id=321/asesta-fgr-golpe-a-la-delincuencia-organizada-obtiene-27-sentencias-y-ejecuta-cateos-en-chihuahua</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
