@@ -4,6 +4,24 @@
   <url><loc>https://www.pasoenjuarez.com/contacto.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://www.pasoenjuarez.com/politica-de-privacidad.html</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
   <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=354/los-agarran-desvalijando-un-kia-del-ano-caen-tres-con-arma-de-postas-y-cristal-en-granjas-polo-gamboa</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=353/caen-dos-con-cristal-y-marihuana-en-operativos-en-el-suroriente-de-juarez</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=352/les-sale-el-tiro-por-la-culata-caen-ocho-por-faltas-administrativas-y-tenian-ordenes-de-aprehension</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.pasoenjuarez.com/noticia.html?id=351/semaforos-recien-instalados-en-perez-serna-y-melquiades-alanis-quedan-trabados-y-paralizan-cruce</loc>
     <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
