@@ -4,6 +4,30 @@
   <url><loc>https://www.pasoenjuarez.com/contacto.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://www.pasoenjuarez.com/politica-de-privacidad.html</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
   <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=358/se-reune-marco-bonilla-con-don-francisco-corral-testigo-de-la-historia-del-panismo-en-juarez</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=357/rescatan-a-dos-migrantes-ecuatorianos-secuestrados-en-juarez-aseguran-arma-y-23-kilos-de-marihuana</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=356/buscan-a-familiares-de-dos-personas-extraviadas-y-resguardadas-por-la-sspm-en-ciudad-juarez</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.pasoenjuarez.com/noticia.html?id=355/cae-presunto-asaltante-de-centros-comerciales-le-aseguran-un-revolver-y-cristal</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.pasoenjuarez.com/noticia.html?id=354/los-agarran-desvalijando-un-kia-del-ano-caen-tres-con-arma-de-postas-y-cristal-en-granjas-polo-gamboa</loc>
     <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
